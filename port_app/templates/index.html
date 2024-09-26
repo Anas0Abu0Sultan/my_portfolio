@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    h2 {
+        font-size: 2.5rem;
+    }
+    
+    p {
+        font-size: 1.1rem;
+    }
+    
+    .social-icons i {
+        font-size: 1.5rem;
+    }
+    
+    .social-icons a {
+        color: #28a745;
+    }
+    
+    .progress-bar {
+        font-size: 0.9rem;
+        text-align: right;
+        padding-right: 10px;
+    }
+</style>
+    <div class="container mt-5">
+        <div class="row">
+            <!-- Left Column: Image, Name, and Title -->
+            <div class="col-md-4 text-center">
+                <img src="{{ personal_info.image.url }}" alt="{{ personal_info.name }}" class="img-fluid w-100" style="width: 400px; height: 400px; border-radius: 68% 32% 100% 0% / 0% 75% 25% 100%;">
+                <h2 class="font-weight-bold">{{ personal_info.name }}</h2>
+                <p class="text-muted">{{ personal_info.title }}</p>
+
+
+
+                <!-- Footer Links -->
+                <div class="mt-4">
+                    <a href="{{ personal_info.cv.url }}" class="btn btn-outline-primary mr-2" download>Download CV</a>
+                </div>
+            </div>
+
+            <!-- Right Column: About Me and Personal Info -->
+            <div class="col-md-8">
+                <!-- About Me -->
+                <h3>About Me</h3>
+                <p>{{ personal_info.description }}</p>
+
+                <!-- Personal Details -->
+                <br>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Name:</strong> {{ personal_info.name }}</p>
+                        <p><strong>Degree:</strong> {{ personal_info.degree }}</p>
+                        <p><strong>Phone:</strong> {{ personal_info.phone }}</p>
+                        <p><strong>Address:</strong> {{ personal_info.address }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Birthday:</strong> {{ personal_info.date_of_birth }}</p>
+                        <p><strong>Experience:</strong> {{ personal_info.experience }}</p>
+                        <p><strong>Email:</strong> <a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a></p>
+                        <p><strong>Freelance:</strong> {{ personal_info.freelance }}</p>
+                    </div>
+                </div>
+<hr>
+<br>
+             <!-- Skills Section -->
+             <div class="mt-4">
+                <h3>Skills</h3>
+                <div class="row">
+                    {% for skill in skills %}
+                        <div class="col-md-6">
+                            <p><strong>{{ skill.name }}</strong></p>
+                            <div class="progress mb-2">
+                                <div 
+                                    class="progress-bar 
+                                    {% if skill.proficiency >= 95 %}bg-success 
+                                    {% elif skill.proficiency >= 90 %}bg-warning 
+                                    {% elif skill.proficiency >= 85 %}bg-info 
+                                    {% else %}bg-danger{% endif %}" 
+                                    role="progressbar" 
+                                    style="width: {{ skill.proficiency }}%">
+                                    {{ skill.proficiency }}%
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
