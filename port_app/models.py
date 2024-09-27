@@ -1,7 +1,9 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class Personal(models.Model):
     name = models.CharField(max_length=100)  
+    user = models.OneToOneField(User,on_delete=models.CASCADE)
     title = models.CharField(max_length=100)  
     image = models.ImageField(upload_to='images/%y/%m/%d', default='media/Anas.jpeg')
     description = models.TextField()
@@ -19,8 +21,10 @@ class Personal(models.Model):
     
 
 class Skill(models.Model):
+    user = models.ForeignKey(User,on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     proficiency = models.IntegerField(help_text="Enter a value between 0 and 100")
+
 
     def __str__(self):
         return self.name
