@@ -20,6 +20,16 @@ urlpatterns = [
      path('update-skills/<int:id>/',views.update_skills,name="update_skills"),
      path('add-skill/', views.add_skill, name='add_skill'),
      path('delete-skill/<int:id>/', views.delete_skill, name='delete_skill'),
+     path('update-education/<int:id>/',views.update_education,name='update_education'),
 
+
+    path('add-experience/', views.add_experiance, name='add_experience'),  
+    path('update-experience/<int:id>/', views.update_experience, name='update_experience'),  
+    path('delete-experience/<int:id>/', views.delete_experience, name='delete_experience'), 
+
+
+    path('add-project/', views.add_project, name='add_project'),  
+    path('update-project/<int:id>/', views.update_project, name='update_project'),  
+    path('delete-project/<int:id>/', views.delete_project, name='delete_project'), 
 
  ]

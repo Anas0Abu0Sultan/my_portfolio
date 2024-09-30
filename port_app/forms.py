@@ -27,3 +27,27 @@ class update_skills_form(forms.ModelForm):
             raise ValidationError('Proficiency must be between 80 and 100.')
         
         return proficiency
+    
+class education_form(forms.ModelForm):
+    class Meta:
+        model = models.Education
+        fields = '__all__'
+
+
+
+class Experience_Form(forms.ModelForm):
+    class Meta:
+        model = models.Experience
+        fields = '__all__'
+
+
+class Project_Form(forms.ModelForm):
+    class Meta:
+        model = models.Project
+        fields = '__all__'
+
+
+class Project_Image_Form(forms.ModelForm):
+    class Meta:
+        model = models.ProjectImage
+        fields = '__all__'

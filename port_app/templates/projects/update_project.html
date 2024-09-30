@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center"> Update Project</h2>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <form method="POST">
+                {% csrf_token %}
+                {{ project_form.as_p }}
+                <button type="submit" class="btn btn-primary btn-block">Update Project</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

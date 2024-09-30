@@ -1,16 +1,26 @@
 from django.shortcuts import render,get_object_or_404,redirect
-from .forms import Personal_form,update_personal_info,update_skills_form
-from .models import Personal,Skill
+from .forms import Personal_form,update_personal_info,update_skills_form,education_form,Experience_Form,Project_Form,Project_Image_Form
+from .models import Personal,Skill,Education,Experience,Project,ProjectImage
 from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
+from django.contrib import messages
 
 def home(request):
     personal = Personal.objects.get(user=2)  # Assuming there is one personal info object
     skills = Skill.objects.filter(user=2)
+    education = Education.objects.filter(user = 2)
+    experience = Experience.objects.filter(user = 2)
+    projects = Project.objects.filter(user = 2)
+
+
     context = {
         'personal_info': personal,
         'skills': skills,
+        'educations':education,
+        'experiences':experience,
+        'projects':projects,
     }
-    return render(request, 'index.html', context)
+    return render(request, 'index2.html', context)
 
 
 
@@ -25,20 +35,42 @@ def home(request):
 @login_required
 def update(request,id):
     personal = get_object_or_404(Personal,id =id)
-    form = update_personal_info()
     if request.method == 'POST':
         form = update_personal_info(request.POST,request.FILES,instance=personal)
         if form.is_valid():
             form.save()
             return redirect('home')
+    else:
+            form = update_personal_info(instance=personal)
     return render(request,'update_personal_information.html',{'form':form})
 
 
 
-def contact(request):
-    personal = Personal.objects.first()
-    return render(request,'contact.html',{"personal_info":personal})
+# def contact(request):
+#     personal = Personal.objects.first()
+#     return render(request,'contact.html',{"personal_info":personal})
 
+def contact(request):
+    if request.method == "POST":
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        project = request.POST.get('project')
+        subject = request.POST.get('subject')
+        message = request.POST.get('message')
+
+        # Do something with the data (e.g., send an email)
+        send_mail(
+            subject,
+            f"Message from {name} project {project} ({email}, {phone}):\n\n{message}",
+            email,  # from
+            ['anas227sultan@gmail.com'],  # to
+        )
+
+        messages.success(request, "Your message has been sent successfully!")
+        return redirect('home')  # Redirect to home page after submission
+    
+    return render(request, 'home.html')  # Render home page if GET request
 
 @login_required
 def update_skills(request,id):
@@ -49,7 +81,7 @@ def update_skills(request,id):
             form.save()
             return redirect('home')
     else:
-        form = update_skills_form()
+        form = update_skills_form(instance=skill)
     return render(request,'update_skill.html',{'skill':skill,'form':form})
 
 
@@ -71,4 +103,98 @@ def add_skill(request):
 def delete_skill(request, id):
     skill = get_object_or_404(Skill, id=id)
     skill.delete()  # This will delete the skill from the database
+    return redirect('home')  # Redirect to the home page after deletion
+
+
+
+@login_required
+def update_education(request,id):
+    education = get_object_or_404(Education,id =id)
+    if request.method == 'POST':
+        form = education_form(request.POST,instance =education)
+        if form.is_valid():
+            form.save()
+            return redirect('home')
+        
+    form = education_form(instance =education)
+    return render(request,'update_education.html',{'form':form,'education':education})
+
+
+
+@login_required
+def add_experiance(request):
+    form = Experience_Form()
+    if request.method=='POST':
+        form = Experience_Form(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('home')
+    return render(request,'add_experience.html',{'form':form})        
+
+
+@login_required
+def update_experience(request,id):
+    experiance = get_object_or_404(Experience,id =id)
+    if request.method == 'POST':
+        form = Experience_Form(request.POST,instance =experiance)
+        if form.is_valid():
+            form.save()
+            return redirect('home')
+    form = Experience_Form(instance =experiance)
+    return render(request,'update_experience.html',{'form':form})
+
+
+@login_required
+def delete_experience(request,id):
+    experiance = get_object_or_404(Experience,id =id)
+    experiance.delete()
+    return redirect('home')
+    
+
+
+@login_required
+def add_project(request):
+    if request.method == 'POST':
+        project_form = Project_Form(request.POST, request.FILES)
+        Project_Image_formset = Project_Image_Form(request.POST, request.FILES)
+
+        if project_form.is_valid():  # Check if the project form is valid
+            project_form.save()  # Save project without committing to the database
+
+            # Check if the image formset is valid and save images associated with the project
+            if Project_Image_formset.is_valid():
+                project_image = Project_Image_formset.save(commit=False)  # Don't commit to the database yet
+                project_image.project = project_form  # Associate the image with the project
+                project_image.save()  # Now save the image
+            
+            return redirect('home')  # Redirect to the home page after saving
+
+    else:
+        project_form = Project_Form()
+        Project_Image_formset = Project_Image_Form()  # Empty form for image upload
+
+    return render(request, 'projects/add_project.html', {
+        'project_form': project_form,
+        'Project_Image_form': Project_Image_formset,
+    })
+
+@login_required
+def update_project(request,id):
+    projcet = get_object_or_404(Project,id=id)
+    if request.method == 'POST':
+        project_form = Project_Form(request.POST, request.FILES,instance = projcet)
+        if project_form.is_valid():
+            project_form.save()
+            return redirect('home')
+    else:
+        project_form = Project_Form(instance = projcet)
+    return render(request, 'projects/update_project.html', {'project_form': project_form})
+
+
+
+
+@login_required
+def delete_project(request, id):
+    project = get_object_or_404(Project, id=id)
+    project.delete()  # This will delete the skill from the database
     return redirect('home')  # Redirect to the home page after deletion
