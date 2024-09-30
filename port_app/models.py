@@ -28,3 +28,45 @@ class Skill(models.Model):
 
     def __str__(self):
         return self.name
+    
+
+class Education(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)  
+    university = models.CharField(max_length=255) 
+    start_year = models.IntegerField()  
+    graduated_year = models.IntegerField()  
+    degree = models.CharField(max_length=100)  # Degree title, e.g., Bachelor's, Master's, etc.
+    field_of_study = models.CharField(max_length=100)  # Field of study, e.g., Computer Science, Engineering, etc.
+    description = models.TextField(blank=True, null=True)  # Additional description if needed
+    gpa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.degree} in {self.field_of_study} from {self.university}"
+    
+class Work(models.Model):
+    title = models.CharField(max_length=500)
+    user = models.ForeignKey(User,on_delete=models.CASCADE)
+    start_year = models.DateField() 
+    done_year = models.DateField()
+    description = models.TextField()
+
+    class Meta:
+        abstract = True
+
+class Project(Work):
+    cover_image = models.ImageField(upload_to='images/projects_images/%y/%m/%d', blank=True, null=True)  # Main image
+
+class ProjectImage(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='images/projects_images/%y/%m/%d', blank=True)
+
+    def __str__(self):
+        return f"Image for project {self.project.title}"
+
+class Experience(Work):
+    company_name = models.CharField(max_length=255)  # Add relevant field for experience
+    position = models.CharField(max_length=255)
+    location = models.CharField(max_length=255)
+
+    def __str__(self):
+        return f"{self.position} at {self.company_name}"

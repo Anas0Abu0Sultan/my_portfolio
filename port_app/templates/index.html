@@ -6,79 +6,90 @@
     h2 {
         font-size: 2.5rem;
     }
-    
+
     p {
         font-size: 1.1rem;
     }
-    
+
     .social-icons i {
         font-size: 1.5rem;
     }
-    
+
     .social-icons a {
         color: #28a745;
     }
-    
+
     .progress-bar {
         font-size: 0.9rem;
         text-align: right;
         padding-right: 10px;
     }
+
+    .section-title {
+        font-weight: bold;
+        font-size: 1.3rem;
+    }
+
+    .education-entry {
+        margin-bottom: 20px;
+    }
+
+    
 </style>
-    <div class="container mt-5">
-        <div class="row">
-            <!-- Left Column: Image, Name, and Title -->
-            <div class="col-md-4 text-center">
-                {% if user.is_authenticated %}
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Left Column: Image, Name, and Title -->
+        <div class="col-md-4 text-center">
+            {% if user.is_authenticated %}
                 <a href="{% url 'update_personal_info' personal_info.id %}">
                     <img src="{{ personal_info.image.url }}" alt="{{ personal_info.name }}" class="img-fluid w-100" style="width: 400px; height: 400px; border-radius: 68% 32% 100% 0% / 0% 75% 25% 100%;">
                 </a>
             {% else %}
                 <img src="{{ personal_info.image.url }}" alt="{{ personal_info.name }}" class="img-fluid w-100" style="width: 400px; height: 400px; border-radius: 68% 32% 100% 0% / 0% 75% 25% 100%;">
-            {% endif %}                <h2 class="font-weight-bold">{{ personal_info.name }}</h2>
-                <p class="text-muted">{{ personal_info.title }}</p>
+            {% endif %}
+            <h2 class="font-weight-bold">{{ personal_info.name }}</h2>
+            <p class="text-muted">{{ personal_info.title }}</p>
 
+            <!-- Footer Links -->
+            <div class="mt-4">
+                <a href="{{ personal_info.cv.url }}" class="btn btn-outline-primary mr-2" download>Download CV</a>
+            </div>
+        </div>
 
+        <!-- Right Column: About Me and Personal Info -->
+        <div class="col-md-8">
+            <!-- About Me -->
+            <h3>About Me</h3>
+            <p>{{ personal_info.description }}</p>
 
-                <!-- Footer Links -->
-                <div class="mt-4">
-                    <a href="{{ personal_info.cv.url }}" class="btn btn-outline-primary mr-2" download>Download CV</a>
+            <!-- Personal Details -->
+            <br>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ personal_info.name }}</p>
+                    <p><strong>Degree:</strong> {{ personal_info.degree }}</p>
+                    <p><strong>Phone:</strong> {{ personal_info.phone }}</p>
+                    <p><strong>Address:</strong> {{ personal_info.address }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Birthday:</strong> {{ personal_info.date_of_birth }}</p>
+                    <p><strong>Experience:</strong> {{ personal_info.experience }}</p>
+                    <p><strong>Email:</strong> <a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a></p>
+                    <p><strong>Freelance:</strong> {{ personal_info.freelance }}</p>
                 </div>
             </div>
 
-            <!-- Right Column: About Me and Personal Info -->
-            <div class="col-md-8">
-                <!-- About Me -->
-                <h3>About Me</h3>
-                <p>{{ personal_info.description }}</p>
+            <br>
 
-                <!-- Personal Details -->
-                <br>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <p><strong>Name:</strong> {{ personal_info.name }}</p>
-                        <p><strong>Degree:</strong> {{ personal_info.degree }}</p>
-                        <p><strong>Phone:</strong> {{ personal_info.phone }}</p>
-                        <p><strong>Address:</strong> {{ personal_info.address }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p><strong>Birthday:</strong> {{ personal_info.date_of_birth }}</p>
-                        <p><strong>Experience:</strong> {{ personal_info.experience }}</p>
-                        <p><strong>Email:</strong> <a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a></p>
-                        <p><strong>Freelance:</strong> {{ personal_info.freelance }}</p>
-                    </div>
-                </div>
-<hr>
-<br>
-             <!-- Skills Section -->
-             <div class="mt-4">
+            <!-- Skills Section -->
+            <div class="mt-4">
                 <h3 style="display: inline-block;">Skills</h3>
                 {% if user.is_authenticated %}
-                <a href="{% url 'add_skill' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
-                    <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
-                </a>         
-                {%endif%}
+                    <a href="{% url 'add_skill' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
+                        <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
+                    </a>         
+                {% endif %}
                 <div class="row">
                     {% for skill in skills %}
                     <div class="col-md-6 mb-3"> <!-- Added margin-bottom for spacing -->
@@ -87,18 +98,17 @@
                             <span>{{ skill.proficiency }}%</span> <!-- Display proficiency percentage -->
                         </div>
                         <div class="progress">
-                                <div 
-                                    class="progress-bar 
-                                    {% if skill.proficiency >= 95 %}bg-success 
-                                    {% elif skill.proficiency >= 90 %}bg-warning 
-                                    {% elif skill.proficiency >= 85 %}bg-info 
-                                    {% else %}bg-danger{% endif %}" 
-                                    role="progressbar" 
-                                    style="width: {{ skill.proficiency }}%">
-                                    {{ skill.proficiency }}%
-                                </div>
+                            <div class="progress-bar 
+                                {% if skill.proficiency >= 95 %}bg-success 
+                                {% elif skill.proficiency >= 90 %}bg-warning 
+                                {% elif skill.proficiency >= 85 %}bg-info 
+                                {% else %}bg-danger{% endif %}" 
+                                role="progressbar" 
+                                style="width: {{ skill.proficiency }}%;">
+                                {{ skill.proficiency }}%
                             </div>
-                            {% if user.is_authenticated %}
+                        </div>
+                        {% if user.is_authenticated %}
                             <a href="{% url 'update_skills' skill.id %}" class="position-absolute" style="top: 10px; right: 10px;">
                                 <i class="bi bi-pencil-fill" style="font-size: 20px; color: #007bff;"></i>
                             </a>
@@ -106,12 +116,124 @@
                                 <i class="bi bi-trash"></i> <!-- Assuming you're using Bootstrap Icons -->
                             </a>
                         {% endif %}
-                        
-                        </div>
+                    </div>
                     {% endfor %}
                 </div>
             </div>
+
+            <hr>
+            <br>
+
+            <!-- Education Section -->
+<!-- Education Section -->
+<div class="col-lg-9">
+    <div class="education-content h-100 pt-6 ps-6 pb-6">
+        <div class="row g-4">
+            {% for education in educations %}
+            <div class="col-12">
+                {% if user.is_authenticated %}
+                <a href="{% url 'update_education' education.id %}" class="position-absolute" style="top: 10px; right: 10px;">
+                    <i class="bi bi-pencil-fill" style="font-size: 20px; color: #007bff;"></i>
+                </a>
+                {% endif %}
+                <div class="education-item" 
+                     style="width: 100%; background-color: #f8f9fa; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); padding: 20px; margin-bottom: 20px; overflow: hidden; transition: all 0.3s ease;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <p class="fs-5 mb-0" style="font-weight: bold;">{{ education.university }}</p>
+                            <h4 class="mb-1" style="color: #343a40; font-weight: bold;">{{ education.degree }} in {{ education.field_of_study }}</h4>
+                            <p class="mb-0" style="font-weight: 500; color: #6c757d;">GPA: {{ education.gpa }}/4.0</p>
+                        </div>
+                        <div>
+                            <span class="fa fa-calendar" style="font-size: 1.2rem; color: #6c757d;"></span> 
+                            <span style="color: #6c757d;">{{ education.start_year }} - {{ education.graduated_year }}</span>
+                        </div>
+                    </div>
+                    <p class="mb-0" style="color: #6c757d;">{{ education.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
         </div>
     </div>
 </div>
+
+<div class="container mt-5">
+    <h2 class="text-center">My Experiences</h2>
+
+  
+        {% if user.is_authenticated %}
+        <a href="{% url 'add_experience' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
+            <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
+        </a>         
+    {% endif %}
+    <div class="row justify-content-center">
+        {% for experience in experiences %}
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4>{{ experience.title }}</h4>
+                    <p><strong>Company:</strong> {{ experience.company_name }}</p>
+                    <p><strong>Position:</strong> {{ experience.position }}</p>
+                    <p><strong>Location:</strong> {{ experience.location }}</p>
+                </div>
+                <div class="card-body">
+                    <p><strong>Start Date:</strong> {{ experience.start_year|date:"F Y" }}</p>
+                    <p><strong>End:</strong> {{ experience.done_year|date:"F Y"  }}</p>
+                    <p>{{ experience.description }}</p>
+                </div>
+                {% if user.is_authenticated %}
+
+                <div class="card-footer">
+                    <a href="{% url 'update_experience' experience.id %}" class="btn btn-warning">Update</a>
+                    <a href="{% url 'delete_experience' experience.id %}" class="btn btn-danger">Delete</a>
+                </div>
+                {%endif%}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+        
+        
+            <!-- Projects Section -->
+    <section id="projects">
+        <h2>My Projects</h2>
+        {% if user.is_authenticated %}
+        <a href="{% url 'add_project' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
+            <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
+        </a>         
+    {% endif %}
+        <div class="projects-container">
+            {% for project in projects %}
+            <div class="project-item">
+                <h3>{{ project.title }}</h3>
+                <p><strong>Start Date:</strong> {{ project.start_year|date:"F Y" }}</p>
+                <p><strong>End Date:</strong> {{ project.done_year|date:"F Y" }}</p>
+                <p style="font-size: 0.9rem; color: #777; margin-bottom: 15px;">{{ project.description|truncatewords:30 }}</p>
+                {% if project.cover_image %}
+                <img src="{{ project.cover_image.url }}" alt="{{ project.title }}" style="width: 500px; height: 500px;">
+                {% endif %}
+                <!-- Display additional images for the project -->
+                <div class="project-images">
+                
+                </div>
+            </div>
+            {% if user.is_authenticated %}
+
+            <div class="card-footer">
+                <a href="{% url 'update_project' project.id %}" class="btn btn-warning">Update</a>
+                <a href="{% url 'delete_project' project.id %}" class="btn btn-danger">Delete</a>
+            </div>
+            {%endif%}
+            {% endfor %}
+        </div>
+    </section>
+
+   
+
+
+        </div>
+    </div>
+</div>
+
 {% endblock content %}
