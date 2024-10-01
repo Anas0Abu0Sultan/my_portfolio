@@ -78,7 +78,20 @@
     </style>
 </head>
 <body>
-    
+    <!-- Navbar Start -->
+<div class="container-fluid nav-section border-0">
+    <nav class="navbar navbar-light">
+        <div class="navbar-nav flex-column">
+            <a href="{% url 'home' %}" class="nav-item nav-link active"><span class="fa fa-home"></span> Home</a>
+            <a href="#pigraAbout" class="nav-item nav-link"><span class="far fa-address-card"></span> About</a>
+            <a href="#pigraService" class="nav-item nav-link"><span class="fab fa-servicestack"></span> Service</a>
+            <a href="#pigraBlog" class="nav-item nav-link"><span class="fa fa-blog"></span> Blog</a>
+            <a href="#pigraContact" class="nav-item nav-link"><span class="fas fa-address-book"></span> Contact</a>
+        </div>
+    </nav>
+</div>
+<!-- Navbar End -->
+
     <div class="container project-detail-container">
         <!-- Cover Image -->
         <div class="text-center">
@@ -118,7 +131,7 @@
     </div>
 
     <!-- Modal for Cover Image -->
-    <div class="modal fade" id="coverImageModal" tabindex="-1" aria-labelledby="coverImageModalLabel" aria-hidden="true">
+    {% comment %} <div class="modal fade" id="coverImageModal" tabindex="-1" aria-labelledby="coverImageModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -132,10 +145,10 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> {% endcomment %}
 
     <!-- Modal for Additional Images -->
-    {% for image in project.images.all %}
+    {% comment %} {% for image in project.images.all %}
     <div class="modal fade" id="additionalImageModal{{ forloop.counter }}" tabindex="-1" aria-labelledby="additionalImageModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -151,7 +164,7 @@
             </div>
         </div>
     </div>
-    {% endfor %}
+    {% endfor %} {% endcomment %}
 
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
