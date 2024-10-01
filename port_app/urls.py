@@ -28,8 +28,17 @@ urlpatterns = [
     path('delete-experience/<int:id>/', views.delete_experience, name='delete_experience'), 
 
 
-    path('add-project/', views.add_project, name='add_project'),  
+    path('add_project/', views.add_project, name='add_project'),  # URL for adding a project
+    path('add_project/<int:project_id>/add_image/', views.add_project_image, name='add_project_image'),
     path('update-project/<int:id>/', views.update_project, name='update_project'),  
     path('delete-project/<int:id>/', views.delete_project, name='delete_project'), 
+
+    path('add-service/',views.add_service,name='add_service'),
+    path('update-service/<int:id>/', views.update_service, name='update_service'),  
+    path('delete-service/<int:id>/', views.delete_service, name='delete_service'), 
+    path('add-can-do/<int:service_id>/',views.add_can_do,name='add_can_do'),
+
+    path('project-detail/<int:id>/', views.project_detail, name='project_detail'), 
+
 
  ]

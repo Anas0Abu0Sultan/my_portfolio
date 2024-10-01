@@ -1,6 +1,6 @@
 from django.shortcuts import render,get_object_or_404,redirect
-from .forms import Personal_form,update_personal_info,update_skills_form,education_form,Experience_Form,Project_Form,Project_Image_Form
-from .models import Personal,Skill,Education,Experience,Project,ProjectImage
+from .forms import Personal_form,update_personal_info,update_skills_form,education_form,Experience_Form,Project_Form,Project_Image_Form,Can_Do_Form,Service_Form
+from .models import Personal,Skill,Education,Experience,Project,ProjectImage,Service,Can_Do
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.contrib import messages
@@ -11,6 +11,7 @@ def home(request):
     education = Education.objects.filter(user = 2)
     experience = Experience.objects.filter(user = 2)
     projects = Project.objects.filter(user = 2)
+    services = Service.objects.filter(user = 2)
 
 
     context = {
@@ -19,6 +20,7 @@ def home(request):
         'educations':education,
         'experiences':experience,
         'projects':projects,
+        'services':services,
     }
     return render(request, 'index2.html', context)
 
@@ -31,6 +33,13 @@ def home(request):
 #             form.save()
 #     form = Personal_form()
 #     return render(request,'add_personal_information.html',{'form':form})
+
+
+
+def project_detail(request,id):
+    project = get_object_or_404(Project,id = id)
+    return render(request,'projects/project_detail.html',{'project':project})
+
 
 @login_required
 def update(request,id):
@@ -91,9 +100,7 @@ def add_skill(request):
     if request.method == 'POST':
         form = update_skills_form(request.POST)
         if form.is_valid():
-            skill = form.save(commit=False)
-            skill.user = request.user
-            skill.save()
+            form.save()
             return redirect('home')
     else:
         form = update_skills_form()
@@ -156,27 +163,36 @@ def delete_experience(request,id):
 def add_project(request):
     if request.method == 'POST':
         project_form = Project_Form(request.POST, request.FILES)
-        Project_Image_formset = Project_Image_Form(request.POST, request.FILES)
-
-        if project_form.is_valid():  # Check if the project form is valid
-            project_form.save()  # Save project without committing to the database
-
-            # Check if the image formset is valid and save images associated with the project
-            if Project_Image_formset.is_valid():
-                project_image = Project_Image_formset.save(commit=False)  # Don't commit to the database yet
-                project_image.project = project_form  # Associate the image with the project
-                project_image.save()  # Now save the image
-            
-            return redirect('home')  # Redirect to the home page after saving
-
+        if project_form.is_valid():
+            project = project_form.save()
+            return redirect('add_project_image',project_id = project.id)  # Redirect to the home page after saving
     else:
         project_form = Project_Form()
-        Project_Image_formset = Project_Image_Form()  # Empty form for image upload
-
     return render(request, 'projects/add_project.html', {
         'project_form': project_form,
-        'Project_Image_form': Project_Image_formset,
     })
+
+
+@login_required
+def add_project_image(request,project_id):
+    project = get_object_or_404(Project, id=project_id)
+    if request.method == 'POST':
+        project_image_form = Project_Image_Form(request.POST, request.FILES)
+        if project_image_form.is_valid():
+            project_image = project_image_form.save(commit=False)
+            project_image.project = project
+            project_image.save()
+            return redirect('add_project_image', project_id=project_id)
+    else:
+        project_image_form = Project_Image_Form()
+    return render(request, 'projects/project_image_form.html', {
+        'project_image_form': project_image_form,
+        'project': project,
+    })
+
+
+
+
 
 @login_required
 def update_project(request,id):
@@ -198,3 +214,77 @@ def delete_project(request, id):
     project = get_object_or_404(Project, id=id)
     project.delete()  # This will delete the skill from the database
     return redirect('home')  # Redirect to the home page after deletion
+
+@login_required
+def add_service(request):
+    form = Service_Form()
+    if request.method=='POST':
+        form = Service_Form(request.POST)
+        if form.is_valid():
+            service = form.save()
+            return redirect('add_can_do',service_id = service.id)
+    return render(request,'services/add_service.html',{'form':form})
+
+
+
+
+@login_required
+def update_service(request,id):
+    service = get_object_or_404(Service,id=id)
+    if request.method == 'POST':
+        service_form = Service_Form(request.POST, request.FILES,instance = service)
+        if service_form.is_valid():
+            service_form.save()
+            return redirect('home')
+    else:
+        service_form = Service_Form(instance = service)
+    return render(request, 'services/update_service.html', {'service_form': service_form})
+
+
+
+@login_required
+def delete_service(request, id):
+    service = get_object_or_404(Service, id=id)
+    service.delete()  # This will delete the skill from the database
+    return redirect('home')  # Redirect to the home page after deletion
+
+# @login_required
+# def add_can_do(request, service_id):
+#     service = get_object_or_404(Service, id=service_id)
+#     if request.method == 'POST':
+#         form = Can_Do_Form(request.POST)
+#         if form.is_valid():
+#             can_do = form.save(commit=False)
+#             can_do.service = service  # Associate with the service
+#             can_do.save()
+#             return redirect('home')  # Redirect to home or another appropriate page
+#     else:
+#         form = Can_Do_Form()
+#     return render(request, 'add_can_do.html', {'form': form, 'service': service})
+
+
+@login_required
+def add_can_do(request, service_id):
+    service = get_object_or_404(Service, id=service_id)
+    if request.method == 'POST':
+        form = Can_Do_Form(request.POST)
+        if form.is_valid():
+            can_do = form.save(commit=False)
+            can_do.service = service  # Associate with the service
+            can_do.save()
+            
+            # Determine which button was clicked
+            action = request.POST.get('action')
+            if action == 'submit':
+                messages.success(request, "Can Do item added successfully!")
+                return redirect('home')  # Redirect to home page
+            elif action == 'save_add':
+                messages.success(request, "Can Do item added successfully! You can add another one.")
+                return redirect('add_can_do', service_id=service.id)  # Redirect back to the same form
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = Can_Do_Form()
+    return render(request, 'add_can_do.html', {'form': form, 'service': service})
+
+

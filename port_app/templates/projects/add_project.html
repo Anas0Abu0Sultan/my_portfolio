@@ -1,32 +1,20 @@
-{% extends 'base.html' %}
-
-{% block title %}
-    Add New Project - My Portfolio
-{% endblock %}
-
-{% block content %}
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <h2 class="mb-4">Add New Project</h2>
-            <form method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
-                
-                <!-- Project Form -->
-                <div class="mb-3">
-                    <h4>Project Details</h4>
-                    {{ project_form.as_p }}
-                </div>
-                
-                <!-- Project Image Form -->
-                <div class="mb-3">
-                    <h4>Project Image</h4>
-                    {{ Project_Image_form.as_p }}
-                </div>
-                
-                <!-- Submit and Cancel Buttons -->
-                <button type="submit" class="btn btn-primary">Add Project</button>
-                <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
-            </form>
-        </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Project</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Add a New Project</h2>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ project_form.as_p }}  <!-- Render the project form fields -->
+            
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
     </div>
-{% endblock %}
+</body>
+</html>
