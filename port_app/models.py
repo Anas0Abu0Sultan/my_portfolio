@@ -55,6 +55,10 @@ class Work(models.Model):
 
 class Project(Work):
     cover_image = models.ImageField(upload_to='images/projects_images/%y/%m/%d', blank=True, null=True)  # Main image
+    in_type = models.CharField(max_length=255,default='Django')
+
+    class Meta:
+        ordering = ['-start_year']  # Order by start_year descending
 
 class ProjectImage(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='images')
@@ -68,5 +72,24 @@ class Experience(Work):
     position = models.CharField(max_length=255)
     location = models.CharField(max_length=255)
 
+    class Meta:
+        ordering = ['-start_year']  # Order by start_year descending
+
     def __str__(self):
         return f"{self.position} at {self.company_name}"
+    
+class Service(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='services')  # Added related_name for reverse lookup
+    name = models.CharField(max_length=255)
+    description = models.TextField(max_length=1000)  # Changed to TextField for better handling of larger text
+
+    def __str__(self):
+        return self.name 
+
+
+class Can_Do(models.Model):
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='can_do_items')  # Added related_name for reverse lookup
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name 

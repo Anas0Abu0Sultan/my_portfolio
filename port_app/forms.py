@@ -47,7 +47,20 @@ class Project_Form(forms.ModelForm):
         fields = '__all__'
 
 
+
 class Project_Image_Form(forms.ModelForm):
     class Meta:
         model = models.ProjectImage
+        exclude = ['project']
+
+
+class Service_Form(forms.ModelForm):
+    class Meta:
+        model = models.Service
         fields = '__all__'
+
+
+class Can_Do_Form(forms.ModelForm):
+    class Meta:
+        model = models.Can_Do
+        exclude = ['service'] # عشان رح ابعتها من الفيو تبع السيرفيزس مش رح اخليه يدخلها
