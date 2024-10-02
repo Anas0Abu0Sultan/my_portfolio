@@ -15,6 +15,7 @@ class Personal(models.Model):
     degree = models.CharField(max_length=100)  
     experience = models.CharField(max_length=100)  
     cv = models.FileField(upload_to='cv/', null=True, blank=True)
+    about_me = models.CharField(max_length=700,default='about me')
 
     def __str__(self):
         return self.name

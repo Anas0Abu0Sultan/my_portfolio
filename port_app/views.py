@@ -22,7 +22,7 @@ def home(request):
         'projects':projects,
         'services':services,
     }
-    return render(request, 'index2.html', context)
+    return render(request, 'home.html', context)
 
 
 

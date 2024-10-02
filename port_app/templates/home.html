@@ -81,6 +81,9 @@
                         <h1 class="display-6 text-white mb-0">{{ personal_info.name }}</h1>
                     </a>
                     <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.3s">
+                        {% if user.is_authenticated %}
+    <a href="{% url 'logout' %}">Logout</a>
+    {% endif%}
                         <p class="text-white sub-title">👋 Hello I'm {{ personal_info.name }}</p>
                         <h1 class="display-6 text-white mb-0">{{ personal_info.title }}</h1>
                     </div>
@@ -116,10 +119,7 @@
                                 <i class="fa fa-phone-alt text-primary me-3"></i>
                                 <p class="text-dark mb-0">{{ personal_info.phone }}</p>
                             </div>
-                            <div class="d-flex align-items-center mb-4">
-                                <i class="fab fa-firefox-browser text-primary me-3"></i>
-                                <p class="text-dark mb-0">test.com</p>
-                            </div>
+                           
                             <div class="d-flex">
 
                                 <a class="btn btn-primary btn-sm-square me-3" href="https://www.facebook.com/anas.sn.79"><i class="fab fa-facebook-f text-white"></i></a>
@@ -145,7 +145,7 @@
                 <div class="about-header bg-dark h-100 pt-6 pe-6 pb-6">
                     <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
                         <p class="text-white sub-title">About Me</p>
-                        <h1 class="display-6 text-white mb-0">UI Designer based in {{ personal_info.nationality }} since {{ personal_info.year_joined }}</h1>
+                        <h1 class="display-6 text-white mb-0">Professional Profile </h1>
                     </div>
                 </div>
             </div>
@@ -159,8 +159,8 @@
                             </div>
                         </div>
                         <div class="col-xl-7 wow fadeInUp" data-wow-delay="0.3s">
-                            <h4 class="mb-4">Hello, I'm {{ personal_info.name }}, Based in {{ personal_info.nationality }}</h4>
-                            <p class="mb-4">{{ personal_info.description }}</p>
+                            <h4 class="mb-4">Hello, I'm {{ personal_info.name }}</h4>
+                            <p class="mb-4">{{ personal_info.about_me }}</p>
                             <div class="row g-4 mb-4">
                                 <div class="col-6">
                                     <p><strong class="fw-bold text-dark">Phone:</strong> {{ personal_info.phone }}</p>
@@ -259,8 +259,14 @@
                                     <h4 class="mb-0 me-4">{{ experience.title }}</h4>
                                     <div>
                                         <span class="fa fa-calendar me-1"></span>
-                                        <span style="color: #6c757d;">{{ experience.start_year }} - {% if experience.done_year %}{{ experience.done_year }}{% else %}Present{% endif %}</span>
-                                    </div>
+                                        <span style="color: #6c757d;">
+                                            {{ experience.start_year|date:"F Y" }} - 
+                                            {% if experience.done_year %}
+                                                {{ experience.done_year|date:"F Y" }}
+                                            {% else %}
+                                                Present
+                                            {% endif %}
+                                        </span>                                    </div>
                                 </div>
                                 <p><strong>Company:</strong> {{ experience.company_name }}</p>
                                 <p><strong>Position:</strong> {{ experience.position }}</p>
@@ -317,7 +323,7 @@
                                         {% elif skill.proficiency >= 92 %}bg-primary
                                         {% elif skill.proficiency >= 89 %}bg-warning 
                                         {% elif skill.proficiency >= 86 %}bg-secondary
-                                        {% elif skill.proficiency >= 83 %}bg-info 
+                                        {% elif skill.proficiency >= 83 %}bg-danger 
                                         {% elif skill.proficiency >= 80 %}bg-info 
                                         {% elif skill.proficiency >= 77 %}bg-danger 
                                         {% else %}bg-secondary{% endif %}" 
@@ -623,7 +629,7 @@
                                     
                                 </div>
                                 <div class="col-12 text-center">
-                                    <span class="text-body"><a href="#" class="border-bottom text-white"><i class="fas fa-copyright text-body me-2"></i>Your Site Name</a>, All right reserved.</span>
+                                    <span class="text-body"><a class="border-bottom text-white"><i class="fas fa-copyright text-body me-2"> I hope you find <a href="{% url 'login'%}">.</a></span>
                                 </div>
                                 <div class="col-12 text-center text-body">
                                     <!--/*** This template is free as long as you keep the below author’s credit link/attribution link/backlink. ***/-->

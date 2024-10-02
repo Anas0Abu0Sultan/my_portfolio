@@ -10,18 +10,43 @@
     <div class="container mt-5">
         <h2>Add Images to Project: {{ project.title }}</h2>
         
-        <form method="POST" enctype="multipart/form-data">
+        <form id="imageUploadForm" method="POST" enctype="multipart/form-data">
             {% csrf_token %}
             {{ project_image_form.as_p }}  <!-- Render the image form fields -->
             
             <button type="submit" class="btn btn-primary">Upload Images</button>
         </form>
 
-       
+        <div id="error-message" class="alert alert-danger mt-3" style="display: none;"></div> <!-- Error message display -->
+
         <!-- Button to go to home page -->
         <div class="mt-4">
             <a href="{% url 'home' %}" class="btn btn-secondary">Go to Home</a> <!-- Button to redirect to the home page -->
         </div>
     </div>
+
+    <script>
+        document.getElementById('imageUploadForm').onsubmit = function(event) {
+            // Get all input fields of type file
+            const fileInputs = document.querySelectorAll('input[type="file"]');
+            let fileSelected = false;
+
+            // Check if any file input has a file selected
+            fileInputs.forEach(input => {
+                if (input.files.length > 0) {
+                    fileSelected = true; // A file is selected
+                }
+            });
+
+            // If no file is selected, prevent form submission and show an error message
+            if (!fileSelected) {
+                event.preventDefault(); // Prevent the form from being submitted
+                document.getElementById('error-message').innerText = 'Please upload at least one image before submitting.';
+                document.getElementById('error-message').style.display = 'block'; // Show the error message
+            } else {
+                document.getElementById('error-message').style.display = 'none'; // Hide error message if files are selected
+            }
+        };
+    </script>
 </body>
 </html>
