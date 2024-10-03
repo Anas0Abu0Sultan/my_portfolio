@@ -265,7 +265,7 @@ def delete_service(request, id):
 #     else:
 #         form = Can_Do_Form()
 #     return render(request, 'add_can_do.html', {'form': form, 'service': service})
-
+#test
 
 @login_required
 def add_can_do(request, service_id):
