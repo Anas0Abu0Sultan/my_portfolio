@@ -9,8 +9,8 @@ urlpatterns = [
     path('update/<int:id>/', views.update, name='update_personal_info'),
 
     path('login/',auth_view.LoginView.as_view(template_name='my_registration/login.html'),name='login'),
-    path('logout/',auth_view.LogoutView.as_view(template_name='my_registration/logged_out.html'),name='logout'),
-
+    # path('logout/',auth_view.LogoutView.as_view(template_name='my_registration/logged_out.html'),name='logout'),
+    path('logout/', views.logout_view, name='logout'),
      path('password-reset/',auth_view.PasswordResetView.as_view(template_name='my_registration/password_reset_form.html'),name='password_reset'),# تغيير كلمة السر من خارج الموقع بكون نسي كلمة المرور 
      path('password-reset/done/',auth_view.PasswordResetDoneView.as_view(template_name='my_registration/password_reset_done.html'),name='password_reset_done'),# تم تغيير كلمة السر بنجاح
 
