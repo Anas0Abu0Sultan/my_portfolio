@@ -39,6 +39,12 @@ class Experience_Form(forms.ModelForm):
     class Meta:
         model = models.Experience
         fields = '__all__'
+        widgets = {
+            'link': forms.TextInput(attrs={'placeholder': 'Enter a valid URL (optional)'}),
+        }
+        help_texts = {
+            'link': 'If applicable, add a URL for more details about this experience.',
+        }
 
 
 class Project_Form(forms.ModelForm):

@@ -258,6 +258,7 @@
                                 <div class="d-flex align-items-center mb-3">
                                     <h4 class="mb-0 me-4">{{ experience.title }}</h4>
                                     <div>
+                                       
                                         <span class="fa fa-calendar me-1"></span>
                                         <span style="color: #6c757d;">
                                             {{ experience.start_year|date:"F Y" }} - 
@@ -278,6 +279,9 @@
                                     <a href="{% url 'delete_experience' experience.id %}" class="btn btn-danger">Delete</a>
                                 </div>
                                 {% endif %}
+                                {% if experience.link %}
+                                <p><a href="{{ experience.link }}" target="_blank" class="btn btn-primary">View certificate </a></p>
+                            {% endif %}
                             </div>
                         </div>
                         {% endfor %}
@@ -629,12 +633,10 @@
                                     
                                 </div>
                                 <div class="col-12 text-center">
-                                    <span class="text-body"><a class="border-bottom text-white"><i class="fas fa-copyright text-body me-2"> I hope you find <a href="{% url 'login'%}">.</a></span>
+                                    <span class="text-body"><a class="border-bottom text-white"><i class="fas fa-copyright text-body me-2"> I hope you found what you were looking for here. <a href="{% url 'login'%}">.</a></span>
                                 </div>
                                 <div class="col-12 text-center text-body">
-                                    <!--/*** This template is free as long as you keep the below author’s credit link/attribution link/backlink. ***/-->
-                                    <!--/*** If you'd like to use the template without the below author’s credit link/attribution link/backlink, ***/-->
-                                    <!--/*** you can purchase the Credit Removal License from "https://htmlcodex.com/credit-removal". ***/-->
+                                  
                                     Designed By <a class="border-bottom text-white" href="https://htmlcodex.com">HTML Codex</a>
                                 </div>
                             </div>
