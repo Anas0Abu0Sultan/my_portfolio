@@ -4,6 +4,7 @@ from .models import Personal,Skill,Education,Experience,Project,ProjectImage,Ser
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.contrib import messages
+from django.contrib.auth import logout
 
 def home(request):
     personal = Personal.objects.get(user=2)  # Assuming there is one personal info object
@@ -25,6 +26,9 @@ def home(request):
     return render(request, 'home.html', context)
 
 
+def logout_view(request):
+    logout(request)
+    return redirect('home')
 
 # def add_personal_information(request):
 #     if request.method == 'POST':
