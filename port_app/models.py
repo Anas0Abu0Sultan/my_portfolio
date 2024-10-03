@@ -72,6 +72,7 @@ class Experience(Work):
     company_name = models.CharField(max_length=255)  # Add relevant field for experience
     position = models.CharField(max_length=255)
     location = models.CharField(max_length=255)
+    link = models.CharField(max_length=500,blank=True,null=True)
 
     class Meta:
         ordering = ['-start_year']  # Order by start_year descending
