@@ -46,18 +46,32 @@ class Experience_Form(forms.ModelForm):
             'link': 'If applicable, add a URL for more details about this experience.',
         }
 
+from django.core.exceptions import ValidationError
+from django import forms
+
+def validate_image_size(value):
+    filesize = value.size
+    max_size = 2 * 1024 * 1024  # 2MB in bytes
+    if filesize > max_size:
+        raise ValidationError("The maximum file size that can be uploaded is 2MB")
 
 class Project_Form(forms.ModelForm):
     class Meta:
         model = models.Project
         fields = '__all__'
-
-
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['cover_image'].validators.append(validate_image_size)
 
 class Project_Image_Form(forms.ModelForm):
     class Meta:
         model = models.ProjectImage
         exclude = ['project']
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['image'].validators.append(validate_image_size)
 
 
 class Service_Form(forms.ModelForm):
