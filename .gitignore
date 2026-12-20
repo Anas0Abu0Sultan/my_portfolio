@@ -1,1 +1,15 @@
 venv/
+.env
+db.sqlite3
+media/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/
+venv/
+.venv/
+__pycache__/
+*.pyc

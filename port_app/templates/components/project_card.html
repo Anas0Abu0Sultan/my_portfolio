@@ -1,0 +1,18 @@
+{% load portfolio_images %}
+<article class="project-card">
+    <a class="project-visual" href="{% url 'project_detail' project.id %}" aria-label="View {{ project.title }}">
+        {% if project.cover_image %}
+            {% responsive_image project.cover_image project.title 'project-image' '(min-width: 1200px) 390px, (min-width: 700px) 45vw, 92vw' %}
+        {% else %}
+            <div class="project-placeholder"><span>{{ project.in_type }}</span><span>{{ project.title }}</span></div>
+        {% endif %}
+    </a>
+    <div class="project-copy">
+        <div class="project-meta"><span>{{ project.in_type }}</span><time datetime="{{ project.start_year|date:'Y-m-d' }}">{{ project.start_year|date:'Y' }}</time></div>
+        <h3><a href="{% url 'project_detail' project.id %}">{{ project.title }}</a></h3>
+        <p>{{ project.summary|truncatewords:25 }}</p>
+        <ul class="tags" aria-label="Technologies">{% for technology in project.technology_tags %}<li>{{ technology }}</li>{% endfor %}</ul>
+        <a class="text-link" href="{% url 'project_detail' project.id %}">View project <span aria-hidden="true">↗</span></a>
+        {% include 'components/owner_project_tools.html' %}
+    </div>
+</article>

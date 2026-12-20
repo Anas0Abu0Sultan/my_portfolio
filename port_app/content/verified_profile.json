@@ -1,0 +1,33 @@
+{
+  "profile_name": "Anas Abu Sultan",
+  "sources": {
+    "local_cv": "media/cv/Anas_Abu_Sultan_CV.pdf",
+    "later_cv": "https://anasabusultan.pythonanywhere.com/media/cv/Anas_Abu_Sultan_CV_QeTmXYj.pdf",
+    "publication": "https://philpapers.org/archive/ABUPMO.pdf"
+  },
+  "social_links": [
+    {"label": "GitHub", "url": "https://github.com/Anas0Abu0Sultan", "source": "local_cv"},
+    {"label": "LinkedIn", "url": "https://www.linkedin.com/in/anas-abu-sultan/", "source": "local_cv"}
+  ],
+  "academic_average": {"value": "89.16%", "label": "Academic average", "source": "later_cv", "status": "CV verified; transcript not available"},
+  "pending_verification": [
+    "Official qualification and honours wording: later CV says Very Good with Second Honor Degree; do not assume UK Second Class Honours equivalence.",
+    "Top 10% academic distinction: no official ranking document supplied.",
+    "Local CV and database omit later roles and projects present on the public portfolio. Dates and current employment status require confirmation."
+  ],
+  "publications": [
+    {
+      "match_terms": ["breast cancer", "neural"],
+      "title": "Predictive Modeling of Breast Cancer Diagnosis Using Neural Networks: A Kaggle Dataset Analysis",
+      "journal": "International Journal of Academic Engineering Research (IJAER)",
+      "citation": "Vol. 7, Issue 9 · September 2023 · pp. 1–9",
+      "year": 2023,
+      "authors": "Anas Bachir Abu Sultan and Samy S. Abu-Naser",
+      "methodology": "Neural-network classification and feature-importance analysis of the Wisconsin Breast Cancer dataset obtained from Kaggle.",
+      "findings": "The paper reports 99.57% accuracy on the study dataset and examines which input features influence classification.",
+      "limitation": "This dataset-specific result is not evidence of clinical validation. External validation and clinical evaluation remain necessary.",
+      "url": "https://philpapers.org/archive/ABUPMO.pdf",
+      "source": "publication"
+    }
+  ]
+}

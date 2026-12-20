@@ -1,17 +1,5 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block content %}
-<div class="container mt-5">
-    <h2 class="text-center">Update Experience</h2>
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <form method="POST">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-primary btn-block">Update Experience</button>
-            </form>
-        </div>
-    </div>
-</div>
-{% endblock %}
+{% extends 'form_page.html' %}
+{% block form_title %}Edit experience or research{% endblock %}
+{% block form_heading %}Edit experience or research{% endblock %}
+{% block fields %}{% include 'components/form_fields.html' with form=form %}{% endblock %}
+{% block submit %}<button class="button button-primary" type="submit">Save experience</button>{% endblock %}

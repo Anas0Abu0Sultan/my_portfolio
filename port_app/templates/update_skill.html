@@ -1,12 +1,5 @@
-{% extends 'base.html' %}
-
-{% block content %}
-<div class="container">
-    <h2>Update Skill: {{ skill.name }}</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}  <!-- Renders the form fields as paragraphs -->
-        <button type="submit" class="btn btn-primary">Update</button>
-    </form>
-</div>
-{% endblock %}
+{% extends 'form_page.html' %}
+{% block form_title %}Edit technical skill{% endblock %}
+{% block form_heading %}Edit technical skill{% endblock %}
+{% block fields %}{% include 'components/form_fields.html' with form=form %}{% endblock %}
+{% block submit %}<button class="button button-primary" type="submit">Save skill</button>{% endblock %}
