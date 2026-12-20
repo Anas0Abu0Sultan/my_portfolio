@@ -1,0 +1,18 @@
+{% extends 'portfolio_base.html' %}
+{% block title %}{% block form_title %}Manage portfolio{% endblock %} — {{ display_name }}{% endblock %}
+{% block content %}
+<div class="shell form-page">
+    <a class="breadcrumb" href="{% url 'home' %}">← Back to portfolio</a>
+    <h1>{% block form_heading %}Manage portfolio{% endblock %}</h1>
+    {% block before_form %}{% endblock %}
+    <form class="editor-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% block fields %}{% include 'components/form_fields.html' %}{% endblock %}
+        <div class="form-actions">
+            {% block submit %}<button class="button button-primary" type="submit">Save changes</button>{% endblock %}
+            <a class="button button-outline" href="{% url 'home' %}">Back to portfolio</a>
+        </div>
+    </form>
+    {% block after_form %}{% endblock %}
+</div>
+{% endblock %}

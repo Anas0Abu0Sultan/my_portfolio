@@ -1,60 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Add Can Do</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <div class="container mt-5">
-        <!-- Display Messages -->
-        {% if messages %}
-            <div class="mb-4">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        
-        <h1>Add Can Do for Service: {{ service.name }}</h1>
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            
-            <!-- Submit Button -->
-            <button type="submit" name="action" value="submit" class="btn btn-primary me-2">Submit</button>
-            
-            <!-- Save and Add Another Button -->
-            <button type="submit" name="action" value="save_add" class="btn btn-secondary">Save and Add Another</button>
-            
-            <!-- Cancel Button -->
-            <a href="{% url 'home' %}" class="btn btn-danger ms-2">Cancel</a>
-        </form>
-    </div>
-    
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Optional: Auto-dismiss alerts after 3 seconds -->
-    <script>
-        // Wait for the DOM to fully load
-        document.addEventListener("DOMContentLoaded", function() {
-            // Select all alert messages
-            const alerts = document.querySelectorAll('.alert');
-            
-            alerts.forEach(function(alert) {
-                // Set a timeout to hide each alert after 3 seconds (3000 milliseconds)
-                setTimeout(function() {
-                    // Use Bootstrap's alert method to close the alert
-                    var alertInstance = new bootstrap.Alert(alert);
-                    alertInstance.close();
-                }, 3000);
-            });
-        });
-    </script>
-</body>
-</html>
+{% extends 'form_page.html' %}
+{% block form_title %}Add capability{% endblock %}
+{% block form_heading %}Add capability{% endblock %}
+{% block before_form %}<p class="form-note">{{ service.name }}</p>{% endblock %}
+{% block submit %}
+<button class="button button-primary" type="submit" name="action" value="submit">Save capability</button>
+<button class="button button-outline" type="submit" name="action" value="save_add">Save and add another</button>
+{% endblock %}

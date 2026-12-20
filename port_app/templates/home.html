@@ -1,668 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-{%load static%}
-    <head>
-        <meta charset="utf-8">
-        <title>{% block title %}Pigra - Personal Portfolio Website{% endblock %}</title>
-        <meta content="width=device-width, initial-scale=1.0" name="viewport">
-        <meta content="" name="keywords">
-        <meta content="" name="description">
-
-        <!-- Google Web Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Edu+TAS+Beginner:wght@400..700&family=Jost:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-
-        <!-- Icon Font Stylesheet -->
-        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-
-        <!-- Static Files -->
-        <link rel="stylesheet" href="{% static 'lib/animate/animate.min.css' %}">
-        <link rel="stylesheet" href="{% static 'lib/lightbox/css/lightbox.min.css' %}">
-        <link rel="stylesheet" href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}">
-        <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-        <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    </head>
-
-    <body>
-
-
-        <script>
-            // Wait for the DOM to fully load
-            document.addEventListener("DOMContentLoaded", function() {
-                // Get the alert message element
-                const alertMessage = document.getElementById('alert-message');
-                
-                // Check if the alert message exists
-                if (alertMessage) {
-                    // Set a timeout to hide the alert after 3 seconds
-                    setTimeout(function() {
-                        // Use Bootstrap's JavaScript to hide the alert
-                        $(alertMessage).alert('close');
-                    }, 3000); // 3000 milliseconds = 3 seconds
-                }
-            });
-        </script>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" id="alert-message">
-                        {{ message }}
-                        
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                {% endfor %}
-            {% endif %} 
-<!-- Navbar Start -->
-<div class="container-fluid nav-section border-0">
-    <nav class="navbar navbar-light">
-        <div class="navbar-nav flex-column">
-            <a href="{% url 'home' %}" class="nav-item nav-link active"><span class="fa fa-home"></span> Home</a>
-            <a href="#pigraAbout" class="nav-item nav-link"><span class="far fa-address-card"></span> About</a>
-            <a href="#pigraService" class="nav-item nav-link"><span class="fab fa-servicestack"></span> Service</a>
-            <a href="#pigraBlog" class="nav-item nav-link"><span class="fa fa-blog"></span> Blog</a>
-            <a href="#pigraContact" class="nav-item nav-link"><span class="fas fa-address-book"></span> Contact</a>
-        </div>
-    </nav>
-</div>
-<!-- Navbar End -->
-
-
-
-<!-- Header Start -->
-<div class="container-fluid" id="pigraHome">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-12 col-lg-3">
-                <div class="header-content bg-dark h-100 pt-6 pe-6 pb-6"  style="width: -200%;">
-                    <a class="navbar-brand d-inline-flex pb-5 wow fadeInUp" data-wow-delay="0.1s">
-                        <h1 class="display-6 text-white mb-0">{{ personal_info.name }}</h1>
-                    </a>
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.3s">
-                        {% if user.is_authenticated %}
-    <a href="{% url 'logout' %}">Logout</a>
-    {% endif%}
-                        <p class="text-white sub-title">👋 Hello I'm {{ personal_info.name }}</p>
-                        <h1 class="display-6 text-white mb-0">{{ personal_info.title }}</h1>
-                    </div>
-                </div>
+{% extends 'portfolio_base.html' %}
+{% load portfolio_images %}
+{% block content %}
+<div class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="overline">Engineering with purpose. Research with curiosity.</p>
+            <h1 id="hero-title">{{ personal_info.name }}</h1>
+            <p class="hero-role">{{ headline }}</p>
+            <p class="hero-intro">I build web applications and APIs{% if research_entries %}, and explore how machine learning can address real-world problems{% endif %}. My work connects practical software engineering with careful, evidence-driven inquiry.</p>
+            <div class="actions">
+                <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
+                {% if personal_info.cv %}<a class="button button-outline" href="{{ personal_info.cv.url }}" download>Download CV <span aria-hidden="true">↓</span></a>{% endif %}
             </div>
-            <div class="col-12 col-lg-9">
-                <div class="header-img d-flex h-100 pt-6 ps-6 pb-6">
-                    <div class="row g-5">
-                        <div class="col-xl-6 wow fadeInUp" data-wow-delay="0.1s">
-                            <div class="bg-light p-4" style="border-radius: 68% 32% 100% 0% / 0% 75% 25% 100%;">
-                                {% if user.is_authenticated %}
-                                <a href="{% url 'update_personal_info' personal_info.id %}">
-                                    <img src="{{ personal_info.image.url }}" alt="{{ personal_info.name }}" class="img-fluid w-100" style="border-radius: 68% 32% 100% 0% / 0% 75% 25% 100%;" >
-                                </a>
-                            {% else %}
-                                <img src="{{ personal_info.image.url }}" alt="{{ personal_info.name }}" class="img-fluid w-100"  style="border-radius: 68% 32% 100% 0% / 0% 75% 25% 100%;" >
-                            {% endif %}                            </div>
-                        </div>
-                        <div class="col-xl-6 wow fadeInUp" data-wow-delay="0.3s">
-                            <h1 class="display-6 mb-4">{{ personal_info.role }}</h1>
-                            <h3 class="display-6 mb-4">{{ personal_info.title }}</h3>
-
-                            <p class="mb-4">{{ personal_info.description }}</p>
-                            <div class="d-flex align-items-center mb-2">
-                                <i class="fas fa-map-marker-alt text-primary me-3"></i>
-                                <p class="text-dark mb-0">{{ personal_info.address }}</p>
-                            </div>
-                            <div class="d-flex align-items-center mb-2">
-                                <i class="fas fa-envelope text-primary me-3"></i>
-                                <p class="text-dark mb-0"><a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a></p>
-                            </div>
-                            <div class="d-flex align-items-center mb-2">
-                                <i class="fa fa-phone-alt text-primary me-3"></i>
-                                <p class="text-dark mb-0">{{ personal_info.phone }}</p>
-                            </div>
-                           
-                            <div class="d-flex">
-
-                                <a class="btn btn-primary btn-sm-square me-3" href="https://www.facebook.com/anas.sn.79"><i class="fab fa-facebook-f text-white"></i></a>
-                                <a class="btn btn-primary btn-sm-square me-3" href="https://github.com/anas0abu0sultan"><i class="fab fa-github text-white"></i></a>
-                                <a class="btn btn-primary btn-sm-square me-3" href="https://www.instagram.com/anas.b.sn300/"><i class="fab fa-instagram text-white"></i></a>
-                                <a class="btn btn-primary btn-sm-square me-3" href="https://www.linkedin.com/in/anas-abu-sultan/"><i class="fab fa-linkedin-in text-white"></i></a>
-                                <a class="btn btn-primary btn-sm-square me-0" href="https://wa.me/+972594073606"><i class="fab fa-whatsapp text-white"></i></a>
-                                
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="hero-links">
+                <span>{{ personal_info.address }}</span>
+                {% for link in evidence.social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }} <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>{% endfor %}
             </div>
+            {% if is_owner %}<div class="owner-tools"><a href="{% url 'update_personal_info' personal_info.id %}">Edit profile</a><a href="{% url 'logout' %}">Sign out</a></div>{% endif %}
         </div>
+        <div class="portrait-frame">
+            {% if personal_info.image %}{% responsive_image personal_info.image personal_info.name 'portrait' '(max-width: 699px) 200px, 300px' True %}
+            {% else %}<div class="portrait portrait-fallback" aria-hidden="true">{{ personal_info.name|first }}</div>{% endif %}
+        </div>
+    </section>
+
+    <div class="highlights" aria-label="Academic and professional highlights">
+        {% if primary_education %}<div><span class="highlight-label">Academic foundation</span><strong>{{ primary_education.field_of_study }}</strong><span>{{ primary_education.university }}</span></div>{% endif %}
+        {% if evidence.academic_average %}<div><span class="highlight-label">{{ evidence.academic_average.label }}</span><strong>{{ evidence.academic_average.value }}</strong><a href="{{ evidence.sources.later_cv }}" target="_blank" rel="noopener noreferrer">As listed in CV <span class="sr-only">(PDF, opens in a new tab)</span><span aria-hidden="true">↗</span></a></div>{% endif %}
+        {% if publications %}<div><span class="highlight-label">Research contribution</span><strong>Published machine learning research</strong><a href="#research">Explore publication <span aria-hidden="true">↗</span></a></div>{% endif %}
     </div>
-</div>
-<!-- Header End -->
-<!-- About Start -->
-<div class="container-fluid" id="pigraAbout">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-12 col-lg-3">
-                <div class="about-header bg-dark h-100 pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">About Me</p>
-                        <h1 class="display-6 text-white mb-0">Professional Profile </h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-lg-9">
-                <div class="about-content h-100 pt-6 ps-6 pb-6">
-                    <div class="row g-5">
-                        <div class="col-xl-5">
-                            <div class="about-img bg-light p-4 wow fadeInUp" data-wow-delay="0.1s">
-                                <img src="{% static 'img/about.jpg' %}" class="img-fluid w-100" alt="{{ personal_info.name }}">
-                               
-                            </div>
-                        </div>
-                        <div class="col-xl-7 wow fadeInUp" data-wow-delay="0.3s">
-                            <h4 class="mb-4">Hello, I'm {{ personal_info.name }}</h4>
-                            <p class="mb-4">{{ personal_info.about_me }}</p>
-                            <div class="row g-4 mb-4">
-                                <div class="col-6">
-                                    <p><strong class="fw-bold text-dark">Phone:</strong> {{ personal_info.phone }}</p>
-                                    <p><strong class="fw-bold text-dark">Degree:</strong> {{ personal_info.degree }}</p>
-                                    <p class="mb-0"><strong class="fw-bold text-dark">Address:</strong> {{ personal_info.address }}</p>
 
-                                </div>
-                                <div class="col-6">
-                                    <p><strong class="fw-bold text-dark">Birthday:</strong> {{ personal_info.date_of_birth }}</p>
-                                    <p><strong class="fw-bold text-dark">Experience:</strong> {{ personal_info.experience }}</p>
-                                    <p class="mb-0"><strong class="fw-bold text-dark">Freelance:</strong> {{ personal_info.freelance }}</p>
-                                </div>
-                            </div>
-                            <a href="{{ personal_info.cv.url }}" class="btn btn-primary py-2 px-4" download>Download CV</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="section" id="projects" aria-labelledby="projects-title">
+        <div class="section-heading"><div><p class="overline">Selected work</p><h2 id="projects-title">Software that solves real problems</h2></div><p>Web platforms, applications and the engineering behind them.</p></div>
+        {% if is_owner %}<div class="owner-tools"><a href="{% url 'add_project' %}">Add project</a></div>{% endif %}
+        <div class="project-grid">
+            {% for project in projects %}{% include 'components/project_card.html' %}
+            {% empty %}<p class="empty-state">Project details are being updated. Please get in touch to discuss my work.</p>{% endfor %}
         </div>
-    </div>
-</div>
-<!-- About End -->
+    </section>
 
-
-<!-- Education Start -->
-<div class="container-fluid">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-lg-3">
-                <div class="education-header bg-dark h-100 pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">Education</p>
-                        <h1 class="display-6 text-white mb-0">My education qualifications</h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-9">
-                <div class="education-content h-100 pt-6 ps-6 pb-6">
-                    <div class="row g-4">
-                        {% for education in educations %}
-                        <div class="col-12">
-                            
-                            <div class="education-item rounded p-4 h-100 wow fadeInUp" data-wow-delay="0.1s"
-                                 style="background-color: #f8f9fa; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); margin-bottom: 20px;">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <div>
-                                        {% if user.is_authenticated %}
-                            <a href="{% url 'update_education' education.id %}" class="position-absolute" style="top: 10px; right: 10px;">
-                                <i class="bi bi-pencil-fill" style="font-size: 20px; color: #007bff;"></i>
-                            </a>
-                            {% endif %}
-                                        <p class="fs-5 mb-0" style="font-weight: bold;">{{ education.university }}</p>
-                                        <h4 class="mb-1" style="color: #343a40; font-weight: bold;">{{ education.degree }} in {{ education.field_of_study }}</h4>
-                                        <p class="mb-0" style="font-weight: 500; color: #6c757d;">GPA: {{ education.gpa }}/4.0</p>
-                                    </div>
-                                    <div>
-                                        <span class="fa fa-calendar" style="font-size: 1.2rem; color: #6c757d;"></span> 
-                                        <span style="color: #6c757d;">{{ education.start_year }} - {{ education.graduated_year }}</span>
-                                    </div>
-                                </div>
-                                <p class="mb-0" style="color: #6c757d;">{{ education.description }}</p>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
+    <section class="section" id="experience" aria-labelledby="experience-title">
+        <div class="section-heading"><div><p class="overline">Professional development</p><h2 id="experience-title">Engineering experience</h2></div><p>Practical work, technical training and collaboration.</p></div>
+        {% if is_owner %}<div class="owner-tools"><a href="{% url 'add_experience' %}">Add experience</a></div>{% endif %}
+        <div class="experience-list">
+            {% for experience in experiences %}
+            <article class="experience-entry">
+                <div class="experience-heading"><div><h3>{{ experience.position }}</h3><p class="organization">{{ experience.company_name }}</p></div><div class="entry-meta"><span>{{ experience.start_year|date:'M Y' }} — {{ experience.done_year|date:'M Y' }}</span><span>{{ experience.location }}</span></div></div>
+                <ul class="achievement-list">{% for paragraph in experience.description_paragraphs %}<li>{{ paragraph }}</li>{% endfor %}</ul>
+                {% if experience.public_link %}<a class="text-link" href="{{ experience.public_link }}" target="_blank" rel="noopener noreferrer">View supporting document <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>{% endif %}
+                {% if is_owner %}<div class="owner-tools"><a href="{% url 'update_experience' experience.id %}">Edit experience</a><a href="{% url 'delete_experience' experience.id %}" data-confirm="Delete this experience?">Delete</a></div>{% endif %}
+            </article>
+            {% empty %}<p class="empty-state">Professional experience details are being updated.</p>{% endfor %}
         </div>
-    </div>
-</div>
-<!-- Education End -->
-<!-- Experience Start -->
-<div class="container-fluid">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-lg-3">
-                <div class="experience-header bg-dark h-100 pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">Experience</p>
-                        <h1 class="display-6 text-white mb-0">My real work experience</h1>
-                    </div>
-                </div>
+    </section>
+
+    <section class="section" id="research" aria-labelledby="research-title">
+        <div class="section-heading"><div><p class="overline">Academic work</p><h2 id="research-title">Research &amp; publications</h2></div><p>Applied machine learning, with attention to methods and their limits.</p></div>
+        {% for publication in publications %}
+        <article class="research-card">
+            <div class="research-main">
+                <p class="publication-label">Journal article · {{ publication.year }}</p>
+                <h3>{{ publication.title }}</h3>
+                <p class="research-authors">{{ publication.authors }}</p>
+                <p class="journal-name">{{ publication.journal }}</p>
+                <p class="citation">{{ publication.citation }}</p>
+                <a class="button button-outline" href="{{ publication.url }}" target="_blank" rel="noopener noreferrer">Read publication <span class="sr-only">(PDF, opens in a new tab)</span><span aria-hidden="true">↗</span></a>
+                {% if publication.record.public_link %}<a class="text-link research-document" href="{{ publication.record.public_link }}" target="_blank" rel="noopener noreferrer">Supporting document <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>{% endif %}
+                {% if is_owner %}<div class="owner-tools"><a href="{% url 'update_experience' publication.record.id %}">Edit research record</a><a href="{% url 'delete_experience' publication.record.id %}" data-confirm="Delete this research record?">Delete</a></div>{% endif %}
             </div>
-            <div class="col-lg-9">
-                <div class="experience-content h-100 pt-6 ps-6 pb-6">
-                    <div class="row g-4">
-                        {% if user.is_authenticated %}
-                        <a href="{% url 'add_experience' %}" class="btn btn-success" style="float: right; margin-bottom: 10px;">
-                            <i class="bi bi-plus"></i> Add Experience
-                        </a>
-                        {% endif %}
-                        {% for experience in experiences %}
-                        <div class="col-12">
-                            <div class="experience-item rounded p-4 h-100 wow fadeInUp" data-wow-delay="0.1s" style="background-color: #f8f9fa; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); margin-bottom: 20px;">
-                                <div class="d-flex align-items-center mb-3">
-                                    <h4 class="mb-0 me-4">{{ experience.title }}</h4>
-                                    <div>
-                                       
-                                        <span class="fa fa-calendar me-1"></span>
-                                        <span style="color: #6c757d;">
-                                            {{ experience.start_year|date:"F Y" }} - 
-                                            {% if experience.done_year %}
-                                                {{ experience.done_year|date:"F Y" }}
-                                            {% else %}
-                                                Present
-                                            {% endif %}
-                                        </span>                                    </div>
-                                </div>
-                                <p><strong>Company:</strong> {{ experience.company_name }}</p>
-                                <p><strong>Position:</strong> {{ experience.position }}</p>
-                                <p><strong>Location:</strong> {{ experience.location }}</p>
-                                <p>{{ experience.description }}</p>
-                                {% if user.is_authenticated %}
-                                <div class="mt-2">
-                                    <a href="{% url 'update_experience' experience.id %}" class="btn btn-warning">Update</a>
-                                    <a href="{% url 'delete_experience' experience.id %}" class="btn btn-danger">Delete</a>
-                                </div>
-                                {% endif %}
-                                {% if experience.link %}
-                                <p><a href="{{ experience.link }}" target="_blank" class="btn btn-primary">View certificate </a></p>
-                            {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
+            <div class="research-details"><div><h4>Approach</h4><p>{{ publication.methodology }}</p></div><div><h4>Reported findings</h4><p>{{ publication.findings }}</p></div><p class="research-limitation">{{ publication.limitation }}</p></div>
+        </article>
+        {% endfor %}
+        {% for research in unmatched_research %}
+        <article class="research-card">
+            <div><h3>{{ research.title }}</h3><p class="organization">{{ research.company_name }} · {{ research.start_year|date:'Y' }}</p>{% if research.public_link %}<a class="text-link" href="{{ research.public_link }}" target="_blank" rel="noopener noreferrer">Supporting document <span class="sr-only">(opens in a new tab)</span>↗</a>{% endif %}{% if is_owner %}<div class="owner-tools"><a href="{% url 'update_experience' research.id %}">Edit research record</a><a href="{% url 'delete_experience' research.id %}" data-confirm="Delete this research record?">Delete</a></div>{% endif %}</div>
+            <div class="prose">{% for paragraph in research.description_paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</div>
+        </article>
+        {% endfor %}
+        {% if not research_entries %}<p class="empty-state">Research details will appear here as they become available.</p>{% endif %}
+    </section>
+
+    <section class="section" id="education" aria-labelledby="education-title">
+        <div class="section-heading"><div><p class="overline">Education</p><h2 id="education-title">Academic foundation</h2></div></div>
+        <div class="education-list">
+            {% for education in educations %}
+            <article class="education-card">
+                <div class="education-heading"><div><h3>{{ education.degree }}{% if education.field_of_study %} in {{ education.field_of_study }}{% endif %}</h3><p class="organization">{{ education.university }}</p></div><span class="entry-meta">{{ education.start_year }}–{{ education.graduated_year }}</span></div>
+                {% if evidence.academic_average and forloop.first %}<p class="academic-result">{{ evidence.academic_average.label }} <strong>{{ evidence.academic_average.value }}</strong></p>{% endif %}
+                {% if education.public_description %}<p class="education-description">{{ education.public_description }}</p>{% endif %}
+                {% if is_owner %}<div class="owner-tools"><a href="{% url 'update_education' education.id %}">Edit education</a></div>{% endif %}
+            </article>
+            {% empty %}<p class="empty-state">Academic qualifications are being updated.</p>{% endfor %}
         </div>
-    </div>
-</div>
-<!-- Experience End -->
+    </section>
 
-<!-- Skills Start -->
-<div class="container-fluid">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-lg-3">
-                <div class="skills-header h-100 bg-dark pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">Skills</p>
-                        <h1 class="display-6 text-white mb-0">My expertise skills</h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-9">
-                <div class="skills-content h-100 pt-6 ps-6 pb-6">
-                    <div class="mt-4">
-                        <h3 style="display: inline-block;">Skills</h3>
-                        {% if user.is_authenticated %}
-                        <a href="{% url 'add_skill' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
-                            <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
-                        </a>         
-                        {% endif %}
-                        <div class="row">
-                            {% for skill in skills %}
-                            <div class="col-md-6 mb-3"> <!-- Added margin-bottom for spacing -->
-                                <div class="d-flex justify-content-between align-items-center"> <!-- Flexbox for alignment -->
-                                    <p class="mb-0"><strong>{{ skill.name }}</strong></p> <!-- Remove bottom margin -->
-                                    <span>{{ skill.proficiency }}%</span> <!-- Display proficiency percentage -->
-                                </div>
-                                <div class="progress">
-                                    <div class="progress-bar 
-                                        {% if skill.proficiency >= 95 %}bg-success 
-                                        {% elif skill.proficiency >= 92 %}bg-primary
-                                        {% elif skill.proficiency >= 89 %}bg-warning 
-                                        {% elif skill.proficiency >= 86 %}bg-secondary
-                                        {% elif skill.proficiency >= 83 %}bg-danger 
-                                        {% elif skill.proficiency >= 80 %}bg-info 
-                                        {% elif skill.proficiency >= 77 %}bg-danger 
-                                        {% else %}bg-secondary{% endif %}" 
-                                        role="progressbar" 
-                                        style="width: {{ skill.proficiency }}%;">
-                                        {{ skill.proficiency }}%
-                                    </div>  
-                                </div>
-                                {% if user.is_authenticated %}
-                                <div class="position-relative">
-                                    <a href="{% url 'update_skills' skill.id %}" class="position-absolute" style="top: 10px; right: 10px;">
-                                        <i class="bi bi-pencil-fill" style="font-size: 20px; color: #007bff;"></i>
-                                    </a>
-                                    <a href="{% url 'delete_skill' skill.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this skill?');">
-                                        <i class="bi bi-trash"></i> <!-- Assuming you're using Bootstrap Icons -->
-                                    </a>
-                                </div>
-                                {% endif %}
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="section" id="about" aria-labelledby="about-title">
+        <div class="about-grid">
+            <div><p class="overline">About</p><h2 id="about-title">Engineering, inquiry and continual learning</h2><div class="prose">{{ biography|linebreaks }}</div><p class="about-goals">I'm interested in engineering roles and postgraduate opportunities where I can contribute to useful software and continue developing my research practice.</p></div>
+            <div class="skills-panel"><h3>Technical skills</h3><div class="skill-groups">
+                {% for group in skill_groups %}<div class="skill-group"><h4>{{ group.name }}</h4><ul>{% for skill in group.skills %}<li>{{ skill.name }}{% if is_owner %}<span class="skill-edit"><a href="{% url 'update_skills' skill.id %}" aria-label="Edit {{ skill.name }}">Edit</a><a href="{% url 'delete_skill' skill.id %}" data-confirm="Delete this skill?" aria-label="Delete {{ skill.name }}">Delete</a></span>{% endif %}</li>{% endfor %}</ul></div>{% endfor %}
+                {% if research_topics %}<div class="skill-group"><h4>AI &amp; data science</h4><ul>{% for topic in research_topics %}<li>{{ topic }}</li>{% endfor %}</ul><p class="skill-context">Applied through the research study above.</p></div>{% endif %}
+            </div>{% if is_owner %}<div class="owner-tools"><a href="{% url 'add_skill' %}">Add skill</a></div>{% endif %}</div>
         </div>
-    </div>
+        {% if services or is_owner %}<div class="capabilities"><h3>Areas of contribution</h3>{% if is_owner %}<div class="owner-tools"><a href="{% url 'add_service' %}">Add service</a></div>{% endif %}<div class="service-grid">{% for service in services %}<article class="service-card"><h4>{{ service.name }}</h4><p>{{ service.description }}</p><ul>{% for item in service.can_do_items.all %}<li>{{ item.name }}</li>{% endfor %}</ul>{% if is_owner %}<div class="owner-tools"><a href="{% url 'update_service' service.id %}">Edit</a><a href="{% url 'add_can_do' service.id %}">Add capability</a><a href="{% url 'delete_service' service.id %}" data-confirm="Delete this service?">Delete</a></div>{% endif %}</article>{% endfor %}</div></div>{% endif %}
+    </section>
+
+    <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="contact-copy"><p class="overline">Contact</p><h2 id="contact-title">A conversation could be the start.</h2><p>For engineering roles, research collaborations or postgraduate opportunities, please get in touch.</p><a class="contact-email" href="mailto:{{ personal_info.email }}">{{ personal_info.email }} <span aria-hidden="true">↗</span></a>{% if personal_info.phone %}<a class="contact-phone" href="tel:{{ personal_info.phone }}">{{ personal_info.phone }}</a>{% endif %}<div class="contact-links">{% if personal_info.cv %}<a href="{{ personal_info.cv.url }}" download>Download CV ↓</a>{% endif %}{% for link in evidence.social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }} <span class="sr-only">(opens in a new tab)</span>↗</a>{% endfor %}</div></div>
+        <form class="contact-form" method="post" action="{% url 'contact' %}#contact">
+            {% csrf_token %}
+            {% for message in messages %}{% if 'contact' in message.tags %}<p class="notice" role="status">{{ message }}</p>{% endif %}{% endfor %}
+            <h3>Send a message</h3>
+            <div class="contact-fields">{% include 'components/form_fields.html' with form=contact_form %}</div>
+            <button class="button button-primary" type="submit">Send message <span aria-hidden="true">↗</span></button>
+        </form>
+    </section>
 </div>
-<!-- Skills End -->
-<!-- Service Start --> 
-<div class="container-fluid" id="pigraService">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-lg-3">
-                <div class="service-header h-100 bg-dark pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">My Services</p>
-                        <h1 class="display-6 text-white mb-0">What I do for you</h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-9">
-                <div class="service-content h-100 pt-6 ps-6 pb-6">
-                    <div class="row g-4">
-                        {% if user.is_authenticated %}
-                        <a href="{% url 'add_service' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
-                            <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
-                        </a>         
-                        {% endif %}
-                        {% for service in services %}
-                        
-                        <div class="col-12">
-                            <div class="service-item p-4 wow fadeInUp" data-wow-delay="0.1s">
-                                <div class="row g-4 align-items-center">
-                                    <div class="col-xl-2">
-                                        {% if service.name == 'Mobile Application' %}
-                                            <i class="fab fa-app-store fa-3x"></i> <!-- Use different icon for mobile application -->
-                                        {% else %}
-                                            <i class="fas fa-laptop-code fa-3x"></i> <!-- Default icon -->
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-xl-3">
-                                        <a  class="h4 mb-0">{{ service.name }}</a>
-                                    </div>
-                                    <div class="col-xl-4">
-                                        <p class="mb-0">{{ service.description }}</p> <!-- Assuming you have a description field -->
-                                    </div>
-                                    
-                                    <div class="col-xl-3">
-                                       
-                                        {% for can_do in service.can_do_items.all %}
-                                            <p>
-                                                <i class="fa fa-check me-2" style="font-size: 0.8em;"></i> <!-- Smaller check icon -->
-                                                <span class="small">
-                                                    {{ can_do.name }}
-                                                </span>
-                                            </p>
-                                           
-                                        {% endfor %}
-                                        {% if user.is_authenticated %}
-                                        <div class="position-relative">
-                                            <a href="{% url 'update_service' service.id %}" class="position-absolute" style="top: 10px; right: 10px;">
-                                                <i class="bi bi-pencil-fill" style="font-size: 20px; color: #007bff;"></i>
-                                            </a>
-                                            <a href="{% url 'delete_service' service.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this skill?');">
-                                                <i class="bi bi-trash"></i> <!-- Assuming you're using Bootstrap Icons -->
-                                            </a>
-                                        </div>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Service End -->
-
-
-   
-
-
-
-<!-- Blog Start -->
-<div class="container-fluid" id="pigraBlog">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-lg-3">
-                <div class="blog-header h-100 bg-dark pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">Works</p>
-                        <h1 class="display-6 text-white mb-0">My Projects</h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-9">
-                <div class="blog-content h-100 pt-6 ps-6 pb-6">
-                    <div class="row g-4">
-                        {% if user.is_authenticated %}
-                        <a href="{% url 'add_project' %}" class="btn btn-success" style="float: right; margin-top: -20px;">
-                            <i class="bi bi-plus"></i> <!-- Adjust the icon based on your icon library -->
-                        </a>         
-                        {% endif %}
-                        {% for project in projects %}
-                        <div class="col-xl-6">
-                            <div class="blog-item wow fadeInUp" data-wow-delay="0.1s">
-                                <div class="row g-4">
-                                    <div class="col-4">
-                                        <div class="blog-item-img bg-dark h-100">
-                                            <a href="{% url 'project_detail' project.id%}">
-                                                <img src="{{ project.cover_image.url }}" class="img-fluid w-100 h-100" style="object-fit: cover;" alt="Image">
-                                            </a>
-                                        </div>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="h-100">
-                                            <p class="text-body mb-3"><i class="fa fa-calendar-alt me-2"></i> {{ project.start_year|date:"F , Y" }}</p>
-                                            <a href="{% url 'project_detail' project.id%}" class="d-inline-block h4 mb-4">{{ project.title }}</a>
-                                            <div class="py-2 px-3 bg-light d-flex justify-content-between">
-                                                <p class="mb-0 text-body">By <a class="h6">{{ project.user.first_name }} {{ project.user.last_name }}</a></p>
-                                                <p class="mb-0 text-body">In <a  class="h6">{{ project.in_type }}</a></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {% if user.is_authenticated %}
-                        <div class="position-relative">
-                            <a href="{% url 'update_project' project.id %}" class="position-absolute" style="top: 10px; right: 10px;">
-                                <i class="bi bi-pencil-fill" style="font-size: 20px; color: #007bff;"></i>
-                            </a>
-                            <a href="{% url 'delete_project' project.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this skill?');">
-                                <i class="bi bi-trash"></i> <!-- Assuming you're using Bootstrap Icons -->
-                            </a>
-                        </div>
-                        {% endif %}
-                        {% endfor %}
-                        
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Blog End -->
-
-
-
-
-
-
-
-<!-- Contact Start -->
-<div class="container-fluid" id="pigraContact">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-lg-3">
-                <div class="contact-header h-100 bg-dark pt-6 pe-6 pb-6">
-                    <div class="text-start d-flex flex-column justify-content-center wow fadeInUp" data-wow-delay="0.1s">
-                        <p class="text-white sub-title">Contact Me</p>
-                        <h1 class="display-6 text-white mb-0">Let’s Start A New Project</h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-9">
-                <div class="contact-content h-100 pt-6 ps-6 pb-6">
-                    <div class="bg-light p-4">
-                        <div class="row g-5">
-                            <!-- Contact Information -->
-                            <div class="col-xl-5 wow fadeInUp" data-wow-delay="0.1s">
-                                <h3>Contact Information</h3>
-                                <div class="d-flex mb-4">
-                                    <div class="btn-xl-square bg-primary text-white me-3">
-                                        <i class="fas fa-map-marker-alt"></i>
-                                    </div>
-                                    <div>
-                                        <h4>Address</h4>
-                                        <p class="mb-0">{{ personal_info.address }}</p>
-                                    </div>
-                                </div>
-                                <div class="d-flex mb-4">
-                                    <div class="btn-xl-square bg-primary text-white me-3">
-                                        <i class="fas fa-envelope"></i>
-                                    </div>
-                                    <div>
-                                        <h4>Mail Us</h4>
-                                        <p class="mb-0"><a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a></p>
-                                    </div>
-                                </div>
-                                <div class="d-flex mb-4">
-                                    <div class="btn-xl-square bg-primary text-white me-3">
-                                        <i class="fa fa-phone-alt"></i>
-                                    </div>
-                                    <div>
-                                        <h4>Telephone</h4>
-                                        <p class="mb-0">{{ personal_info.phone }}</p>
-                                    </div>
-                                </div>
-
-                                <!-- Social Media Icons -->
-                                
-                            </div>
-
-                            <!-- Contact Form -->
-                            <div class="col-xl-7 wow fadeInUp" data-wow-delay="0.3s">
-                                <h3>Send Me a Message</h3>
-                                <form method="POST" action="{% url 'contact' %}">
-                                    {% csrf_token %}
-                                    <div class="row g-3">
-                                        <div class="col-lg-12 col-xl-6">
-                                            <div class="form-floating">
-                                                <input type="text" class="form-control border-0" id="name" name="name" placeholder="Your Name" required>
-                                                <label for="name">Your Name</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-12 col-xl-6">
-                                            <div class="form-floating">
-                                                <input type="email" class="form-control border-0" id="email" name="email" placeholder="Your Email" required>
-                                                <label for="email">Your Email</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-12 col-xl-6">
-                                            <div class="form-floating">
-                                                <input type="phone" class="form-control border-0" id="phone" name="phone" placeholder="Phone">
-                                                <label for="phone">Your Phone</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-12 col-xl-6">
-                                            <div class="form-floating">
-                                                <input type="text" class="form-control border-0" id="project" name="project" placeholder="Project">
-                                                <label for="project">Your Project</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-12">
-                                            <div class="form-floating">
-                                                <input type="text" class="form-control border-0" id="subject" name="subject" placeholder="Subject" required>
-                                                <label for="subject">Subject</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-12">
-                                            <div class="form-floating">
-                                                <textarea class="form-control border-0" placeholder="Leave a message here" id="message" name="message" style="height: 120px" required></textarea>
-                                                <label for="message">Message</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-12">
-                                            <button type="submit" class="btn btn-primary w-100 py-3">Send Message</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-
-                            <!-- Map -->
-                            <div class="col-12 wow fadeInUp" data-wow-delay="0.5s">
-                                <div class="rounded">
-                                    <iframe class="rounded w-100" 
-                                    style="height: 400px;" 
-                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d18863.93315806712!2d35.203181899999996!3d31.417670899999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x15148fce6b1806d3%3A0x4ec8e7a458be68!2sGaza%20City!5e0!3m2!1sen!2sps!4v1689029199388!5m2!1sen!2sps" 
-                                    loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Contact End -->
-
-        <!-- Footer Start -->
-        <div class="container-fluid footer bg-dark border-bottom-0">
-            <div class="container wow fadeIn" data-wow-delay="0.1s">
-                <div class="row g-0">
-                    <div class="col-12">
-                       <div class="footer-content h-100 pt-6 ps-6 pb-6">
-                            <div class="row g-4 align-items-center">
-                                <div class="col-12 text-center">
-                                    
-                                </div>
-                                <div class="col-12 text-center">
-                                    <span class="text-body"><a class="border-bottom text-white"><i> I hope you found what you were looking for here. <a href="{% url 'login'%}">.</a></span>
-                                </div>
-                                <div class="col-12 text-center text-body">
-                                  
-                                    Back End Developed by <strong><a href='#home' target="_blank">Anas Abu Sultan</a></strong> | Designed By <a href="https://htmlcodex.com" target="_blank">HTML Codex</a>                    </div>
-                                </div>
-                            </div>
-                       </div>        
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Footer End -->
-
-
-        <!-- Back to Top -->
-        <a href="#" class="btn btn-primary btn-lg-square back-to-top"><i class="fa fa-arrow-up"></i></a>   
-
-        
-        <!-- JavaScript Libraries -->
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-     <!-- Static JS Files -->
-     <script src="{% static 'lib/wow/wow.min.js' %}"></script>
-     <script src="{% static 'lib/easing/easing.min.js' %}"></script>
-     <script src="{% static 'lib/waypoints/waypoints.min.js' %}"></script>
-     <script src="{% static 'lib/counterup/counterup.min.js' %}"></script>
-     <script src="{% static 'lib/lightbox/js/lightbox.min.js' %}"></script>
-     <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
-     <script src="{% static 'js/main.js' %}"></script>
-    </body>
-
-</html>
+{% endblock %}

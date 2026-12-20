@@ -5,25 +5,22 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.contrib import messages
 from django.contrib.auth import logout
+from django.urls import reverse
+from smtplib import SMTPException
+
+from .forms import ContactForm
+from .presentation import build_portfolio_context, decorate_project
+
+def portfolio_context(request, contact_form=None):
+    personal = get_object_or_404(Personal, user_id=2)
+    context = build_portfolio_context(personal)
+    context['is_owner'] = request.user.is_authenticated and request.user.pk == personal.user_id
+    context['contact_form'] = contact_form if contact_form is not None else ContactForm()
+    return context
+
 
 def home(request):
-    personal = Personal.objects.get(user=2)  # Assuming there is one personal info object
-    skills = Skill.objects.filter(user=2)
-    education = Education.objects.filter(user = 2)
-    experience = Experience.objects.filter(user = 2)
-    projects = Project.objects.filter(user = 2)
-    services = Service.objects.filter(user = 2)
-
-
-    context = {
-        'personal_info': personal,
-        'skills': skills,
-        'educations':education,
-        'experiences':experience,
-        'projects':projects,
-        'services':services,
-    }
-    return render(request, 'home.html', context)
+    return render(request, 'home.html', portfolio_context(request))
 
 
 def logout_view(request):
@@ -40,9 +37,15 @@ def logout_view(request):
 
 
 
-def project_detail(request,id):
-    project = get_object_or_404(Project,id = id)
-    return render(request,'projects/project_detail.html',{'project':project})
+def project_detail(request, id):
+    project = get_object_or_404(Project.objects.select_related('user').prefetch_related('images'), id=id)
+    personal = Personal.objects.filter(user_id=project.user_id).first()
+    return render(request, 'projects/project_detail.html', {
+        'project': decorate_project(project),
+        'personal_info': personal,
+        'gallery_images': [image for image in project.images.all() if image.image],
+        'is_owner': request.user.is_authenticated and request.user.pk == project.user_id,
+    })
 
 
 @login_required
@@ -64,26 +67,27 @@ def update(request,id):
 #     return render(request,'contact.html',{"personal_info":personal})
 
 def contact(request):
-    if request.method == "POST":
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        phone = request.POST.get('phone')
-        project = request.POST.get('project')
-        subject = request.POST.get('subject')
-        message = request.POST.get('message')
+    if request.method != 'POST':
+        return redirect(reverse('home') + '#contact')
+    form = ContactForm(request.POST)
+    if form.is_valid():
+        data = form.cleaned_data
+        try:
+            send_mail(
+                data['subject'],
+                f"Message from {data['name']} project {data['project']} "
+                f"({data['email']}, {data['phone']}):\n\n{data['message']}",
+                data['email'],
+                ['anas227sultan@gmail.com'],
+                fail_silently=False,
+            )
+        except (SMTPException, OSError):
+            form.add_error(None, 'Your message could not be sent. Please try again or contact me by email.')
+        else:
+            messages.success(request, 'Your message has been sent successfully!', extra_tags='contact')
+            return redirect(reverse('home') + '#contact')
+    return render(request, 'home.html', portfolio_context(request, contact_form=form))
 
-        # Do something with the data (e.g., send an email)
-        send_mail(
-            subject,
-            f"Message from {name} project {project} ({email}, {phone}):\n\n{message}",
-            email,  # from
-            ['anas227sultan@gmail.com'],  # to
-        )
-
-        messages.success(request, "Your message has been sent successfully!")
-        return redirect('home')  # Redirect to home page after submission
-    
-    return render(request, 'home.html')  # Render home page if GET request
 
 @login_required
 def update_skills(request,id):
@@ -127,7 +131,8 @@ def update_education(request,id):
             form.save()
             return redirect('home')
         
-    form = education_form(instance =education)
+    else:
+        form = education_form(instance=education)
     return render(request,'update_education.html',{'form':form,'education':education})
 
 
@@ -151,7 +156,8 @@ def update_experience(request,id):
         if form.is_valid():
             form.save()
             return redirect('home')
-    form = Experience_Form(instance =experiance)
+    else:
+        form = Experience_Form(instance=experiance)
     return render(request,'update_experience.html',{'form':form})
 
 
