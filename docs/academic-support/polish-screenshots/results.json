@@ -1,0 +1,30 @@
+{
+  "results": [
+    "Requested localhost:8000 route: HTTP 200",
+    "en 375: no overflow, six chapters, no motion button, theme, animation 23 draws/1.2s and offscreen pause passed",
+    "ar 375: no overflow, six chapters, no motion button, theme, animation 23 draws/1.2s and offscreen pause passed",
+    "en 768: no overflow, six chapters, no motion button, theme, animation 28 draws/1.2s and offscreen pause passed",
+    "ar 768: no overflow, six chapters, no motion button, theme, animation 30 draws/1.2s and offscreen pause passed",
+    "en 1440: no overflow, six chapters, no motion button, theme, animation 27 draws/1.2s and offscreen pause passed",
+    "ar 1440: no overflow, six chapters, no motion button, theme, animation 26 draws/1.2s and offscreen pause passed",
+    "en 375: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "ar 375: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "en 768: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "ar 768: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "en 1440: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "ar 1440: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "Existing offer add/edit routes, country/intake/fees, conditional/unconditional, archive/restore and confirmed permanent deletion passed in browser on disposable offer 26",
+    "Private fixture PDF/cover denied anonymously; existing career anchors, CV, project count and hidden controls passed.",
+    "en 375: contact columns align in reading order; mobile stacks information before form; actual POST succeeds in memory email backend; invalid POST shows errors and retains fields",
+    "ar 375: contact columns align in reading order; mobile stacks information before form; actual POST succeeds in memory email backend; invalid POST shows errors and retains fields",
+    "en 768: contact columns align in reading order; mobile stacks information before form; actual POST succeeds in memory email backend; invalid POST shows errors and retains fields",
+    "ar 768: contact columns align in reading order; mobile stacks information before form; actual POST succeeds in memory email backend; invalid POST shows errors and retains fields",
+    "en 1440: contact columns align in reading order; mobile stacks information before form; actual POST succeeds in memory email backend; invalid POST shows errors and retains fields",
+    "ar 1440: contact columns align in reading order; mobile stacks information before form; actual POST succeeds in memory email backend; invalid POST shows errors and retains fields",
+    "Neural canvas is capped to viewport height and has fully transparent pixels beneath text blocks.",
+    "Native Chromium PDF viewer visually inspected with a labelled local test PDF; inline preview and download both work."
+  ],
+  "consoleErrors": [],
+  "django_tests": "64 passed",
+  "data_preservation": "All portfolio/academic tables and existing publication state unchanged; no migrations."
+}

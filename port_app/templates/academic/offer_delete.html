@@ -1,0 +1,4 @@
+{% extends 'form_page.html' %}
+{% block form_heading %}Permanently delete offer{% endblock %}
+{% block fields %}<h2>{{ offer.title_en }}</h2><p>{{ offer.subtitle_en }}</p><p>This removes only this offer and withdraws it from the public page. Its reviewed documents, portfolio records and other offers are retained.</p><p>Linked funding lines below will remain saved with no programme assigned. You can attach them to another offer later.</p><ul>{% for line in funding_lines %}<li>{{ line.get_kind_display }} · {{ line.title_en }}</li>{% empty %}<li>No linked funding lines.</li>{% endfor %}</ul><label><input type="checkbox" name="confirm" value="{{ offer.pk }}" required> I confirm permanent deletion of this offer.</label>{% endblock %}
+{% block submit %}<button class="button button-primary">Permanently delete offer</button>{% endblock %}

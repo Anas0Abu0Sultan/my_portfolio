@@ -1,14 +1,14 @@
 {% load static %}
 {% firstof personal_info.name site_profile.name 'Portfolio' as display_name %}
 <!DOCTYPE html>
-<html lang="en">
+<html {% block html_attributes %}lang="en"{% endblock %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B1220">
     <title>{% block title %}{{ display_name }} — Software engineering &amp; research{% endblock %}</title>
     <meta name="description" content="{% block description %}{{ biography|default:'Software engineering, selected projects and applied AI research.'|truncatewords:32 }}{% endblock %}">
-    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    {% block metadata %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ display_name }}">
     <meta property="og:title" content="{% firstof project.title display_name %} — Engineering &amp; research">
@@ -16,7 +16,7 @@
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     {% if personal_info.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ personal_info.image.url }}">
     {% elif site_profile.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_profile.image.url }}">{% endif %}
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary_large_image">{% endblock %}
     <link rel="preload" href="{% static 'fonts/inter-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
     <script src="{% static 'js/portfolio.js' %}" defer></script>
@@ -24,7 +24,7 @@
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
+    {% block header %}<header class="site-header">
         <div class="shell header-inner">
             <a class="wordmark" href="{% url 'home' %}">{{ display_name }}<span aria-hidden="true">.</span></a>
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu <span aria-hidden="true">☰</span></button>
@@ -38,18 +38,18 @@
                 {% with cv=personal_info.cv|default:site_profile.cv %}{% if cv %}<a class="nav-cv" href="{{ cv.url }}" download>Download CV <span aria-hidden="true">↓</span></a>{% endif %}{% endwith %}
             </nav>
         </div>
-    </header>
+    </header>{% endblock %}
     {% if messages %}
     <div class="shell notices" role="status" aria-live="polite">
         {% for message in messages %}{% if 'contact' not in message.tags %}<p class="notice">{{ message }}</p>{% endif %}{% endfor %}
     </div>
     {% endif %}
     <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
-    <footer class="site-footer shell">
+    {% block footer %}<footer class="site-footer shell">
         <div><a class="wordmark" href="{% url 'home' %}">{{ display_name }}<span aria-hidden="true">.</span></a><p>Software engineering &amp; applied research</p></div>
         <p>© {% now 'Y' %} {{ display_name }}</p>
         <a href="#main">Back to top <span aria-hidden="true">↑</span></a>
-    </footer>
+    </footer>{% endblock %}
     {% block scripts %}{% endblock %}
 </body>
 </html>

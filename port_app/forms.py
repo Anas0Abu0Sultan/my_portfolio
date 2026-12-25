@@ -20,18 +20,18 @@ class ContactForm(forms.Form):
 class Personal_form(forms.ModelForm):
     class Meta:
         model = models.Personal
-        fields = '__all__'
+        exclude = ['user']
 
 class update_personal_info(forms.ModelForm):
     class Meta:
         model = models.Personal
-        fields = '__all__'
+        exclude = ['user']
 
 
 class update_skills_form(forms.ModelForm):
     class Meta:
         model = models.Skill
-        fields = '__all__'
+        exclude = ['user']
 
 
     def clean_proficiency(self):
@@ -46,14 +46,14 @@ class update_skills_form(forms.ModelForm):
 class education_form(forms.ModelForm):
     class Meta:
         model = models.Education
-        fields = '__all__'
+        exclude = ['user']
 
 
 
 class Experience_Form(forms.ModelForm):
     class Meta:
         model = models.Experience
-        fields = '__all__'
+        exclude = ['user']
         widgets = {
             'link': forms.TextInput(attrs={'placeholder': 'Enter a valid URL (optional)'}),
         }
@@ -73,29 +73,66 @@ def validate_image_size(value):
 class Project_Form(forms.ModelForm):
     class Meta:
         model = models.Project
-        fields = '__all__'
+        exclude = ['user']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['cover_image'].validators.append(validate_image_size)
+        self.fields['cover_image'].validators.append(validate_screenshot)
 
 class Project_Image_Form(forms.ModelForm):
     class Meta:
         model = models.ProjectImage
-        exclude = ['project']
+        fields = ['image', 'caption', 'alt_text', 'position', 'is_cover']
+        widgets = {'image': forms.FileInput()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['image'].validators.append(validate_image_size)
+        self.fields['image'].required = not bool(self.instance.pk)
+
+    def has_changed(self):
+        changes = set(self.changed_data)
+        if not self.instance.pk and changes <= {'position'}:
+            return False
+        return bool(changes)
 
 
 class Service_Form(forms.ModelForm):
     class Meta:
         model = models.Service
-        fields = '__all__'
+        exclude = ['user']
 
 
 class Can_Do_Form(forms.ModelForm):
     class Meta:
         model = models.Can_Do
         exclude = ['service'] # عشان رح ابعتها من الفيو تبع السيرفيزس مش رح اخليه يدخلها
+
+
+from .media import validate_screenshot
+from django.forms import BaseInlineFormSet, inlineformset_factory
+
+
+class ScopedImageFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        existing = set(self.instance.images.values_list('pk', flat=True))
+        supplied = []
+        for form in self.forms:
+            obj = form.cleaned_data.get('id')
+            if obj:
+                if obj.project_id != self.instance.pk:
+                    raise ValidationError('An image does not belong to this project. Reload and retry.')
+                supplied.append(obj.pk)
+        if set(supplied) != existing or len(supplied) != len(existing):
+            raise ValidationError('The gallery changed or image IDs are missing. Reload before saving. No images were removed.')
+        retained = [f for f in self.forms if f.cleaned_data and not f.cleaned_data.get('DELETE') and (f.cleaned_data.get('image') or f.instance.pk)]
+        if len(retained) > 30:
+            raise ValidationError('A project may have at most 30 screenshots.')
+        if sum(bool(f.cleaned_data.get('is_cover')) for f in retained) > 1:
+            raise ValidationError('Choose only one cover image.')
+
+
+ProjectImageFormSet = inlineformset_factory(models.Project, models.ProjectImage, form=Project_Image_Form, formset=ScopedImageFormSet, extra=1, can_delete=True, max_num=30, validate_max=True, absolute_max=60)

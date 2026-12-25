@@ -1,0 +1,15 @@
+{
+  "results": [
+    "en 375: layout, intro, dialogs/focus, Read more, light persistence, motion and offscreen pause passed",
+    "ar 375: layout, intro, dialogs/focus, Read more, light persistence, motion and offscreen pause passed",
+    "en 768: layout, intro, dialogs/focus, Read more, light persistence, motion and offscreen pause passed",
+    "ar 768: layout, intro, dialogs/focus, Read more, light persistence, motion and offscreen pause passed",
+    "en 1440: layout, intro, dialogs/focus, Read more, light persistence, motion and offscreen pause passed",
+    "ar 1440: layout, intro, dialogs/focus, Read more, light persistence, motion and offscreen pause passed",
+    "Reduced motion, no-JS content/contact, old anchors, 3 original projects, separate job CV and anonymous controls passed"
+  ],
+  "consoleErrors": [],
+  "django_tests": "56 passed",
+  "local_migrations": "0024–0028 applied; existing entry data and publication state preserved",
+  "checks": "Django check, migration drift, static collection and JS syntax passed"
+}

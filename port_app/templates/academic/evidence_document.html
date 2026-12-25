@@ -1,0 +1,5 @@
+<div class="evidence-document">
+{% if document.cover_url %}<a class="document-cover" data-image-lightbox href="{{ document.cover_full_url }}"><img src="{{ document.cover_url }}" alt="{{ document.cover_alt }}" width="480" height="640" loading="lazy" decoding="async"></a>
+{% elif document.asset_thumbnail_url %}<a class="document-cover" data-image-lightbox href="{{ document.asset_url }}"><img src="{{ document.asset_thumbnail_url }}" alt="{{ document.asset_alt }}" width="480" height="640" loading="lazy" decoding="async"></a>{% endif %}
+{% if not document.asset_thumbnail_url %}<a class="document-link" href="{{ document.asset_url }}?view=1" target="_blank" rel="noopener">{% if rtl %}معاينة PDF{% else %}Preview PDF{% endif %} ↗</a> · {% endif %}<a class="document-link" href="{{ document.asset_url }}"{% if not document.asset_thumbnail_url %} download{% endif %}>{% if document.asset_thumbnail_url %}{% if rtl %}عرض النسخة المعتمدة{% else %}View reviewed image{% endif %}{% else %}{% if rtl %}تنزيل الوثيقة المعتمدة{% else %}Download reviewed document{% endif %} <span aria-hidden="true">↓</span>{% endif %}</a>
+</div>

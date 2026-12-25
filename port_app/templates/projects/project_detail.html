@@ -11,9 +11,9 @@
         <div class="detail-meta"><span>{{ project.start_year|date:'F Y' }} — {{ project.done_year|date:'F Y' }}</span><span>{{ personal_info.name }}</span></div>
         {% include 'components/owner_project_tools.html' %}
     </header>
-    {% if project.cover_image %}
+    {% if project.display_cover %}
     <a class="detail-cover" href="{{ project.cover_image.url }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ project.title }} cover at full size in a new tab">
-        {% responsive_image project.cover_image project.title 'detail-image' '(min-width: 1344px) 1200px, 92vw' True %}
+        {% responsive_image project.display_cover project.title 'detail-image' '(min-width: 1344px) 1200px, 92vw' True %}
     </a>
     {% endif %}
     <div class="detail-content">
@@ -23,9 +23,9 @@
     {% if gallery_images %}
     <section class="detail-gallery" aria-labelledby="gallery-title">
         <h2 id="gallery-title">Inside the application</h2><p>Select a screenshot to open the original image in a new tab.</p>
-        <div class="gallery-grid">{% for image in gallery_images %}<figure><a href="{{ image.image.url }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ project.title }} screenshot {{ forloop.counter }} in a new tab">{% responsive_image image.image project.title 'gallery-image' '(min-width: 1200px) 590px, (min-width: 700px) 45vw, 92vw' %}</a><figcaption>{{ project.title }} · Screenshot {{ forloop.counter }}</figcaption></figure>{% endfor %}</div>
+        <div class="gallery-grid">{% for image in gallery_images %}<figure><a href="{{ image.image.url }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ project.title }} screenshot {{ forloop.counter }} in a new tab">{% firstof image.alt_text project.title as image_alt %}{% responsive_image image.thumbnail|default:image.image image_alt 'gallery-image' '(min-width: 1200px) 590px, (min-width: 700px) 45vw, 92vw' %}</a><figcaption>{{ image.caption|default:project.title }} · Screenshot {{ forloop.counter }}</figcaption></figure>{% endfor %}</div>
     </section>
-    {% endif %}
+    {% else %}<p class="empty-state">No screenshots have been added to this project.</p>{% endif %}
     <div class="detail-bottom"><a class="button button-outline" href="{% url 'home' %}#projects">← More selected work</a><a class="text-link" href="{% url 'home' %}#contact">Discuss this project ↗</a></div>
 </article>
 {% endblock %}

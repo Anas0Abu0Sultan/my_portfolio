@@ -1,0 +1,23 @@
+{
+  "results": [
+    "Requested localhost:8000 route: HTTP 200",
+    "en 375: no overflow, six chapters, no motion button, theme, animation 22 draws/1.2s and offscreen pause passed",
+    "ar 375: no overflow, six chapters, no motion button, theme, animation 23 draws/1.2s and offscreen pause passed",
+    "en 768: no overflow, six chapters, no motion button, theme, animation 32 draws/1.2s and offscreen pause passed",
+    "ar 768: no overflow, six chapters, no motion button, theme, animation 36 draws/1.2s and offscreen pause passed",
+    "en 1440: no overflow, six chapters, no motion button, theme, animation 30 draws/1.2s and offscreen pause passed",
+    "ar 1440: no overflow, six chapters, no motion button, theme, animation 26 draws/1.2s and offscreen pause passed",
+    "en 375: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "ar 375: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "en 768: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "ar 768: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "en 1440: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "ar 1440: alternating story/experience galleries, safe cover lightbox, zoom, focus/Escape and responsive layout passed",
+    "Existing offer add/edit routes, country/intake/fees, conditional/unconditional, archive/restore and confirmed permanent deletion passed in browser on disposable offer 26",
+    "Private fixture PDF/cover denied anonymously; existing career anchors, CV, project count and hidden controls passed.",
+    "Decoded gallery thumbnails verified (naturalWidth > 0) for the first three chapters in both languages at all sizes; screenshots recaptured after image decode."
+  ],
+  "consoleErrors": [],
+  "django_tests": "60 passed; latest focused offer/evidence tests 4 passed",
+  "data_preservation": "All original local rows and values preserved, including 25 academic entries and publication state; additive migration 0029 applied locally."
+}

@@ -1,7 +1,7 @@
 {% if is_owner %}
 <div class="owner-tools" aria-label="Project management">
     <a href="{% url 'update_project' project.id %}">Edit project</a>
-    <a href="{% url 'add_project_image' project.id %}">Add images</a>
-    <a href="{% url 'delete_project' project.id %}" data-confirm="Delete this project?">Delete</a>
+    <a href="{% url 'add_project_image' project.id %}">Manage screenshots</a>
+    <a href="{% url 'delete_project' project.id %}">Delete project</a>
 </div>
 {% endif %}
