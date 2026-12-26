@@ -60,7 +60,7 @@ def inherited(entry):
 
 def draft_snapshot(page, personal):
     data = {key:getattr(page,key) for key in ('year','lead_en','lead_ar','request_en','request_ar','description_en','description_ar')}
-    data['editorial']=page.editorial
+    data['editorial']={key:value for key,value in page.editorial.items() if key!='_dashboard'}
     data['profile']={'name':personal.name,'email':personal.email,'portrait':personal.image.name if personal.image else ''}
     data['social_links']=profile_evidence(personal).get('social_links',[])
     data['entries']=[]
@@ -72,7 +72,7 @@ def draft_snapshot(page, personal):
         item['amount']=str(item['amount']) if item['amount'] is not None else None
         item['checked_on']=str(item['checked_on']) if item['checked_on'] else ''
         item['asset']=entry.asset_id if entry.asset and entry.asset.approved else None
-        item['gallery']=[{'asset':im.asset_id,'caption_en':im.caption_en,'caption_ar':im.caption_ar,'position':im.position} for im in entry.gallery.select_related('asset').all() if im.asset.approved]
+        item['gallery']=[{'asset':im.asset_id,'caption_en':im.caption_en,'caption_ar':im.caption_ar,'position':im.position,'alt_en':im.asset.alt_en,'alt_ar':im.asset.alt_ar} for im in entry.gallery.select_related('asset').all() if im.asset.approved]
         if entry.logo_id and (entry.logo.page_id!=page.pk or not entry.logo.approved):item['logo']=None
         item['source']=safe_external_url(item.get('source'))
         data['entries'].append(item)
@@ -85,7 +85,8 @@ def publish(page, personal, user):
     for entry in page.entries.filter(hidden=False).select_related('asset','logo'):
         for asset in (entry.asset,entry.logo,entry.document_cover):
             if asset and (asset.page_id!=page.pk or not asset.approved):raise ValidationError('Review file approval for: '+entry.key)
-        if entry.gallery.filter(asset__approved=False).exists():raise ValidationError('Approve or remove unreviewed chapter images: '+entry.key)
+        from django.db.models import Q
+        if entry.gallery.filter(Q(asset__approved=False)|~Q(asset__page_id=page.pk)).exists():raise ValidationError('Approve or remove unreviewed chapter images: '+(entry.title_en or entry.key))
     snapshot=draft_snapshot(page,personal)
     # New shared edits cannot silently publish: only this explicit snapshot action reads them.
     from django.core.exceptions import ValidationError
@@ -106,6 +107,7 @@ def funding_for(offer, entries):
     """Never combine programmes/currencies. Restrict confirmed awards by expense category."""
     costs=[e for e in entries if e['kind']=='cost' and e['programme']==offer['id']]
     awards=[e for e in entries if e['kind']=='award' and e['programme']==offer['id']]
+    if offer.get('status')=='application':return {'complete':False,'costs':costs,'awards':awards}
     currencies={e['currency'] for e in costs+awards}
     complete=bool(offer['budget_complete'] and costs and len(currencies)==1 and '' not in currencies)
     complete=complete and all(e['amount'] is not None and Decimal(e['amount'])>=0 and e['period'] and e['source'] and e['checked_on'] for e in costs+awards)

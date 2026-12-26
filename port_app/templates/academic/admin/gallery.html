@@ -1,0 +1,8 @@
+<section class="admin-gallery-editor" id="image-editor" data-gallery-editor>
+<div class="admin-section-heading"><div><h2>Images for this {{ entry.get_kind_display|lower }}</h2><p>Removing detaches one image. Stored library copies and the published gallery remain safe until you publish.</p></div></div>
+{{ formset.management_form }}{% if formset.non_form_errors %}<div class="admin-notice error" role="alert">{{ formset.non_form_errors }}</div>{% endif %}
+<div class="admin-gallery-list" data-gallery-list>{% for image_form in formset %}{% include 'academic/admin/gallery_row.html' %}{% endfor %}</div>
+<template data-gallery-empty>{% include 'academic/admin/gallery_row.html' with image_form=formset.empty_form %}</template>
+{% if can_approve %}<div class="admin-upload-zone" data-upload-zone><strong>Drop reviewed images here</strong><p>Or select several files. Maximum 2 MB per image, 20 images per gallery. JPEG, PNG, WebP or GIF; 16–12000 pixels per side and at most 40 megapixels.</p><label for="gallery-multiple">Choose images<input id="gallery-multiple" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-gallery-multiple></label><label class="admin-review-confirm"><input type="checkbox" data-review-all> I manually reviewed all selected public copies and their metadata. No personal identifiers, signatures, QR codes, addresses or sensitive data remain. These are not private originals.</label></div>{% endif %}
+<p class="admin-muted" data-gallery-pending aria-live="polite">No images marked for removal.</p><p class="admin-muted">The first image is the lead image. Drag to reorder, use Earlier / Later, or edit the order numbers. Give each image useful English and Arabic alternative text.</p>
+</section>
