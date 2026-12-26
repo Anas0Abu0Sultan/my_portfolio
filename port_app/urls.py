@@ -3,6 +3,8 @@ from . import views, academic_views
 from django.contrib.auth import views as auth_view
 
 urlpatterns = [
+    path('dashboard/academic-support/reorder/',academic_views.reorder,name='academic_reorder'),
+    path('dashboard/academic-support/public-copy/<int:asset_id>/edit/',academic_views.asset_edit,name='academic_asset_edit'),
     path('dashboard/academic-support/offer/<int:entry_id>/delete/',academic_views.offer_delete,name='academic_offer_delete'),
     path('dashboard/academic-support/public-copy/<int:asset_id>/approve/',academic_views.asset_approve,name='academic_asset_approve'),
     path('dashboard/academic-support/copy/',academic_views.copy_edit,name='academic_copy'),

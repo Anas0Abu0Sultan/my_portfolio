@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-admin-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{% block title %}{{ section_title }}{% endblock %} · Academic editor</title><link rel="stylesheet" href="{% static 'css/academic-admin.css' %}"><script defer src="{% static 'js/academic-admin.js' %}"></script></head>
+<body class="academic-admin">
+{% include 'academic/admin/icons.html' %}
+<a class="admin-skip" href="#admin-main">Skip to content</a>
+<div class="admin-layout">
+<details class="admin-sidebar" id="admin-navigation" open>
+<summary aria-label="Expand or collapse navigation"><span class="admin-brand-mark">A</span><span class="admin-brand-label">Academic editor<small>Your story, thoughtfully shared.</small></span>{% include 'academic/admin/icon.html' with icon='menu' %}</summary>
+<nav aria-label="Academic dashboard">{% for key,label,icon,description in sections %}<a href="{% url 'academic_dashboard' %}?section={{ key }}"{% if section == key %} aria-current="page"{% endif %} title="{{ label }}">{% include 'academic/admin/icon.html' %}<span>{{ label }}</span></a>{% endfor %}</nav>
+<div class="admin-sidebar-footer"><a href="{% url 'home' %}">↗ Professional portfolio</a><a href="{% url 'logout' %}">Sign out</a></div>
+</details>
+<div class="admin-workspace">
+<header class="admin-topbar"><span class="admin-breadcrumb">Academic Support <span>/</span> {{ section_title }}</span><div class="admin-topbar-actions"><span class="admin-state{% if page.published %} is-published{% endif %}">{{ page.published|yesno:'Published,Private draft' }}</span><button type="button" data-admin-theme-toggle aria-label="Toggle dashboard light and dark mode" hidden>{% include 'academic/admin/icon.html' with icon='theme' %}</button><a class="admin-avatar" href="{% url 'academic_dashboard' %}?section=personal" aria-label="Personal information">{{ personal_info.name|first }}</a></div></header>
+<main id="admin-main" tabindex="-1" class="admin-main">
+<div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR ACADEMIC PROFILE</p><h1>{% block heading %}{{ section_title }}{% endblock %}</h1><p>{% block description %}{{ section_description }}{% endblock %}</p></div>{% block heading_action %}{% endblock %}</div>
+{% if messages %}<div class="admin-notices" aria-live="polite">{% for message in messages %}<p class="admin-notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if not hide_actionbar %}
+<form id="publication-form" method="post" action="{% url 'academic_dashboard' %}?section=settings" data-publication-form>{% csrf_token %}{% for field in publication_form %}{{ field.as_hidden }}{% endfor %}</form>
+<footer class="admin-actionbar"><div><strong data-save-state>Saved draft</strong><small>{% if last_saved %}Last saved {{ last_saved|date:'j M Y, H:i' }}{% else %}Save changes to record a draft timestamp{% endif %}{% if page.published_at %} · Published {{ page.published_at|date:'j M Y, H:i' }}{% endif %}</small><span class="admin-save-help">Save draft edits before publishing.</span></div><div class="admin-actionbar-buttons"><button class="admin-button" type="submit" name="action" value="save" form="{{ save_form_id|default:'publication-form' }}">Save Draft</button><a class="admin-button" href="{% url 'academic_preview' %}" target="_blank" rel="noopener">Preview</a><button class="admin-button is-primary" type="submit" name="action" value="publish" form="publication-form" data-admin-publish data-confirm="Publish the saved, reviewed draft in both languages?">Publish Changes</button></div></footer>
+{% endif %}
+</div></div>
+<div class="admin-toast" role="status" aria-live="polite" data-admin-status></div>
+<dialog class="admin-preview-dialog" data-admin-preview-dialog aria-labelledby="admin-preview-title"><div class="admin-dialog-toolbar"><h2 id="admin-preview-title">Reviewed copy</h2><button type="button" data-admin-zoom>Zoom / Fit</button><button type="button" data-admin-close>Close</button></div><div data-admin-preview-content></div></dialog>
+</body></html>

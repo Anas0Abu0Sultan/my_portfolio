@@ -1,0 +1,9 @@
+{% load academic_admin %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% if form.errors %}<div class="admin-notice error" role="alert" tabindex="-1" data-error-summary><strong>Please review the form.</strong>{{ form.non_field_errors }}{% if not form.non_field_errors %}<p>Check the highlighted fields below.</p>{% endif %}</div>{% endif %}
+<div class="admin-language-editor" data-language-editor>
+<div class="admin-language-tabs" role="tablist" aria-label="Content language" hidden><button type="button" role="tab" data-language-tab="en">English</button><button type="button" role="tab" data-language-tab="ar">العربية</button></div>
+<section data-language-panel="en" aria-label="English content"><h2 class="admin-language-heading">English content</h2>{% for field in form|language_fields:'en' %}{% include 'academic/admin/field.html' %}{% endfor %}</section>
+<section data-language-panel="ar" lang="ar" dir="rtl" aria-label="المحتوى العربي"><h2 class="admin-language-heading">المحتوى العربي</h2>{% for field in form|language_fields:'ar' %}{% include 'academic/admin/field.html' %}{% endfor %}</section>
+</div>
+<div class="admin-shared-fields" id="admin-shared-fields">{% for field in form|shared_fields %}{% include 'academic/admin/field.html' %}{% endfor %}</div>
