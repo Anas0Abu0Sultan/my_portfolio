@@ -1,6 +1,20 @@
 {% extends 'form_page.html' %}
-{% block form_title %}Add project screenshots{% endblock %}
-{% block form_heading %}Add project screenshots{% endblock %}
-{% block before_form %}<p class="form-note">{{ project.title }} · Maximum image size: 2MB. Uploaded originals are preserved.</p>{% endblock %}
-{% block fields %}{% include 'components/form_fields.html' with form=project_image_form %}{% endblock %}
-{% block submit %}<button class="button button-primary" type="submit">Upload image</button>{% endblock %}
+{% load static %}
+{% block form_title %}Manage screenshots{% endblock %}
+{% block form_heading %}{% if edit_fields %}Edit project{% else %}Manage screenshots{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/media-editor.css' %}"><script defer src="{% static 'js/media-editor.js' %}"></script>{% endblock %}
+{% block before_form %}<p>{{ project.title }} · 2 MB per file · Up to 30 screenshots. Retained originals are preserved.</p><a href="{% url 'add_project_image' project.pk %}">Manage screenshots</a>{% endblock %}
+{% block fields %}
+{% if project_form %}{% include 'components/form_fields.html' with form=project_form %}{% endif %}
+<section data-media-editor aria-label="Screenshot editor">
+<h2>Current gallery</h2><p>Changes, including removals, take effect only when you save. Cancel leaves saved media unchanged.</p>
+{{ formset.management_form }}{{ formset.non_form_errors }}
+<p data-pending-count role="status" aria-live="polite">0 images marked for removal</p>
+<div data-image-list>{% for image_form in formset %}{% include 'projects/image_row.html' %}{% endfor %}</div>
+<h2>Add screenshots</h2><label for="multi-images">Select several images or drop files here</label><input id="multi-images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple data-multiple>
+<p>Without JavaScript, use the image field above and save to add another. After an unsuccessful save, re-select any pending files.</p>
+<template data-empty-image>{% include 'projects/image_row.html' with image_form=formset.empty_form %}</template>
+</section>
+{% endblock %}
+{% block submit %}<button class="button button-primary" type="submit">Save changes</button>{% endblock %}
+{% block after_form %}<a class="button button-outline" href="{% url 'home' %}">Cancel</a><aside class="danger-area"><h2>Danger area</h2><a href="{% url 'delete_project' project.pk %}">Delete project…</a><p>Deletes the entire project. A separate confirmation is required.</p></aside>{% endblock %}

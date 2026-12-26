@@ -1,0 +1,18 @@
+{
+  "django_tests": 43,
+  "tests": "passed",
+  "system_check": "passed",
+  "migration_drift": "none",
+  "static_collection": "passed, 411 files",
+  "javascript_syntax": "passed",
+  "historical_migration_roundtrip": "3 projects and 13 image references retained; repeat introduced no duplicates",
+  "original_media": "75 original files byte-identical to review copy",
+  "normal_database": "Subsequently migrated locally to fix missing-table startup error; all existing rows/fields retained, 3 projects, 13 historical images plus 3 cover-only references, 0 academic pages.",
+  "print_A4_pages": {
+    "en": 1,
+    "ar": 1
+  },
+  "storage": "filesystem and pathless InMemoryStorage tested; hosted remote backend unverified",
+  "pointer_drag_reorder": "passed; Cancel left stored order unchanged",
+  "local_database_backup": "/tmp/portfolio-local-migration-20261225T105145Z/db.sqlite3"
+}

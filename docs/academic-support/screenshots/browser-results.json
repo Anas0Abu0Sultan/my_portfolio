@@ -1,0 +1,19 @@
+{
+  "results": [
+    "en 360: layout, dialog, focus, Escape passed",
+    "ar 360: layout, dialog, focus, Escape passed",
+    "en 768: layout, dialog, focus, Escape passed",
+    "ar 768: layout, dialog, focus, Escape passed",
+    "en 1440: layout, dialog, focus, Escape passed",
+    "ar 1440: layout, dialog, focus, Escape passed",
+    "Local image editor: undo, multiple selection, pending removal disables payload, Cancel, remove B, public gallery, replacement, Move earlier, cover and mobile passed",
+    "Emulated touch: Move later, Remove/Undo, Cancel, RTL mobile menu and anchor passed",
+    "Career anchors, project count, job CV, portrait, anonymous controls, history, deep link, no-JS contact/offers and private preview passed"
+  ],
+  "career": {
+    "projects": 4,
+    "cv": "/media/cv/Anas_Abu_Sultan_CV.pdf",
+    "portrait": "/static/img/previews/4acf3aa6369cd6ff-480.webp"
+  },
+  "consoleErrors": []
+}

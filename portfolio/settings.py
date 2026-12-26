@@ -17,6 +17,17 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# Local .env is ignored by Git. Deployment environment always takes precedence.
+import ast as _ast
+for _line in ((BASE_DIR / '.env.local').read_text().splitlines() if (BASE_DIR / '.env.local').exists() else []) + ((BASE_DIR / '.env').read_text().splitlines() if (BASE_DIR / '.env').exists() else []):
+    if _line.strip() and not _line.lstrip().startswith('#') and '=' in _line:
+        _key, _value = _line.split('=', 1)
+        _value = _value.strip()
+        if _value[:1] in ('"', "'"):
+            try: _value = _ast.literal_eval(_value)
+            except (ValueError, SyntaxError): pass
+        os.environ.setdefault(_key.strip(), str(_value))
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
@@ -24,12 +35,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECRET_KEY = config('SECRET_KEY')
 # DEBUG = config('DEBUG', default=False, cast=bool)
 # # SECURITY WARNING: don't run with debug turned on in production!
-SECRET_KEY = "django-insecure-#db+(%!dr&(1k+!t-ltd)@kld*3871jgs6-^^qy4v)p0urpi91"
+SECRET_KEY = os.environ.get('PORTFOLIO_SECRET_KEY', '')
 
 # ALLOWED_HOSTS = ['AnasAbuSultan.pythonanywhere.com']
 # ALLOWED_HOSTS = ['127.0.0.1']
 
-DEBUG = True
+DEBUG = os.environ.get('PORTFOLIO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
 # ALLOWED_HOSTS = ['AnasAbuSultan.pythonanywhere.com']
 ALLOWED_HOSTS = [
@@ -149,5 +160,15 @@ EMAIL_HOST = 'smtp.gmail.com'  # or use your email provider's SMTP server
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True  # Use TLS for secure communication
 EMAIL_HOST_USER = 'anas227sultan@gmail.com'  # Replace with your email address
-EMAIL_HOST_PASSWORD = 'nedx uhat jela sgju'  # Replace with your email password
+EMAIL_HOST_PASSWORD = os.environ.get('PORTFOLIO_EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = 'abusultananasbch@gmail.com'  # Sender email address for password reset
+
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('Set PORTFOLIO_SECRET_KEY in the environment.')
+PORTFOLIO_OWNER_USERNAME = os.environ.get('PORTFOLIO_OWNER_USERNAME', '')
+if os.environ.get('PORTFOLIO_ALLOWED_HOSTS'):
+    ALLOWED_HOSTS = [host.strip() for host in os.environ['PORTFOLIO_ALLOWED_HOSTS'].split(',') if host.strip()]
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True

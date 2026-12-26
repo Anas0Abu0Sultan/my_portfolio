@@ -1,8 +1,8 @@
 {% load portfolio_images %}
 <article class="project-card">
     <a class="project-visual" href="{% url 'project_detail' project.id %}" aria-label="View {{ project.title }}">
-        {% if project.cover_image %}
-            {% responsive_image project.cover_image project.title 'project-image' '(min-width: 1200px) 390px, (min-width: 700px) 45vw, 92vw' %}
+        {% if project.display_cover %}
+            {% responsive_image project.display_cover project.title 'project-image' '(min-width: 1200px) 390px, (min-width: 700px) 45vw, 92vw' %}
         {% else %}
             <div class="project-placeholder"><span>{{ project.in_type }}</span><span>{{ project.title }}</span></div>
         {% endif %}
