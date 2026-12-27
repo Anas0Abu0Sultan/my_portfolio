@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from .ownership import public_personal, require_owner
 from .forms import ContactForm
 from .media import available_file
+from .academic_previews import is_pdf
 from .models import Personal, AcademicPage, AcademicEntry, AcademicAsset
 from .academic import setup_page, draft_snapshot, inherited, publish, funding_for
 from .presentation import profile_evidence
@@ -246,6 +247,11 @@ def public_page(request,lang='en',preview=False,contact_form_override=None):
         item['cover_full_url']=reverse('academic_asset',args=[cover.pk]) if cover and cover.kind=='image' else ''
         item['cover_alt']=(cover.alt_ar if lang=='ar' else cover.alt_en) if cover else ''
         item['asset_thumbnail_url']=item['asset_url']+'?variant=thumbnail' if asset and asset.kind in ('image','portrait') else ''
+        item['asset_pdf']=bool(asset and is_pdf(asset))
+        pdf_thumbnail=item['asset_url']+'?variant=thumbnail' if item['asset_pdf'] and available_file(asset.thumbnail) else ''
+        item['document_preview_url']=item['cover_url'] or pdf_thumbnail or item['asset_thumbnail_url']
+        item['document_preview_alt']=item['cover_alt'] or ((asset.alt_ar if lang=='ar' else asset.alt_en) if asset else '') or item['title']
+        item['document_preview_full_url']=item['asset_url']+'?view=1' if item['asset_pdf'] else item['cover_full_url'] or item['asset_url']
         gallery=[]
         for image in item.get('gallery',[]):
             copy=assets.get(image['asset'])
@@ -301,7 +307,9 @@ def public_asset(request,asset_id):
     referenced=page.published and asset.pk in referenced_asset_ids(page.snapshot)
     if not owner and (not asset.approved or not referenced):raise Http404
     file=asset.thumbnail if request.GET.get('variant')=='thumbnail' and asset.thumbnail else asset.file
+    if request.GET.get('variant')=='thumbnail' and is_pdf(asset) and not asset.thumbnail:raise Http404
     mime='image/webp' if file==asset.thumbnail else asset.content_type or 'application/octet-stream'
+    if mime=='application/octet-stream' and is_pdf(asset):mime='application/pdf'
     if mime=='application/octet-stream' and asset.kind in ('image','portrait'):
         from PIL import Image,UnidentifiedImageError
         try:
@@ -309,6 +317,7 @@ def public_asset(request,asset_id):
                 with Image.open(stream) as decoded:mime={'PNG':'image/png','JPEG':'image/jpeg','WEBP':'image/webp','GIF':'image/gif'}.get(decoded.format,'application/octet-stream')
         except (OSError,UnidentifiedImageError):raise Http404
     filename='academic-public-copy.pdf' if asset.kind not in ('image','portrait') else 'academic-image.'+{'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}.get(mime,'bin')
+    if file==asset.thumbnail:filename='academic-preview.webp'
     try:response=FileResponse(file.storage.open(file.name,'rb'),as_attachment=not (mime.startswith('image/') or (mime=='application/pdf' and request.GET.get('view')=='1')),filename=filename,content_type=mime)
     except (OSError,FileNotFoundError):raise Http404
     if mime=='application/pdf' and request.GET.get('view')=='1':

@@ -203,3 +203,48 @@
   dialog.addEventListener('close',()=>{image.removeAttribute('src');trigger?.focus();});
   dialog.addEventListener('keydown',event=>{if(event.key!=='Tab')return;if(event.shiftKey&&document.activeElement===zoom){event.preventDefault();close.focus();}else if(!event.shiftKey&&document.activeElement===close){event.preventDefault();zoom.focus();}});
 })();
+
+(() => {
+  if(!document.documentElement.hasAttribute('data-academic-page')||!('HTMLDialogElement' in window))return;
+  const rtl=document.documentElement.lang==='ar';
+  const dialog=document.createElement('dialog');dialog.className='academic image-lightbox pdf-lightbox';dialog.dir=document.documentElement.dir;dialog.lang=document.documentElement.lang;
+  const heading=document.createElement('h2');heading.id='pdf-viewer-title';dialog.setAttribute('aria-labelledby',heading.id);
+  const download=document.createElement('a');download.className='button';download.download='';download.textContent=rtl?'تنزيل PDF':'Download PDF';
+  const open=document.createElement('a');open.target='_blank';open.rel='noopener';open.textContent=rtl?'فتح في نافذة جديدة ↗':'Open in new tab ↗';
+  const close=document.createElement('button');close.type='button';close.textContent=rtl?'إغلاق':'Close';
+  const toolbar=document.createElement('div');toolbar.className='lightbox-tools';toolbar.append(heading,download,close);
+  const frame=document.createElement('iframe');frame.referrerPolicy='no-referrer';
+  const status=document.createElement('p');status.setAttribute('role','status');
+  const fallback=document.createElement('p');fallback.className='pdf-fallback';fallback.append(open);
+  dialog.append(toolbar,status,frame,fallback);document.body.append(dialog);
+  let trigger,request,objectURL;
+  function release(){request?.abort();frame.removeAttribute('src');if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null;open.removeAttribute('href');}
+  close.onclick=()=>dialog.close();
+  document.addEventListener('click',async event=>{
+    const link=event.target.closest('[data-pdf-preview]');
+    if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const url=new URL(link.href,location.href);if(url.origin!==location.origin)return;
+    event.preventDefault();trigger=link;
+    heading.textContent=link.dataset.pdfTitle||(rtl?'الوثيقة المعتمدة':'Reviewed document');frame.title=heading.textContent;
+    release();request=new AbortController();const current=request;
+    status.hidden=false;status.textContent=rtl?'جارٍ تحميل الوثيقة…':'Loading document…';fallback.hidden=true;
+    const viewURL=url.href;url.searchParams.delete('view');download.href=url.href;
+    dialog.showModal();close.focus();
+    try{
+      // Keep the protected endpoint's sandbox headers. Only an authorized PDF
+      // becomes a short-lived browser URL; nothing enters public storage/cache.
+      const response=await fetch(viewURL,{credentials:'same-origin',cache:'no-store',signal:current.signal});
+      if(!response.ok||response.headers.get('Content-Type')?.split(';')[0]!=='application/pdf')throw new Error('PDF unavailable');
+      const blob=await response.blob();if(current.signal.aborted)return;
+      objectURL=URL.createObjectURL(blob);frame.src=objectURL;open.href=objectURL;fallback.hidden=false;status.hidden=true;
+    }catch(error){if(error.name!=='AbortError'){status.textContent=rtl?'تعذّرت المعاينة. أغلق النافذة وأعد المحاولة، أو استخدم زر التنزيل.':'Preview unavailable. Close and retry, or use Download PDF.';}}
+  });
+  dialog.addEventListener('close',()=>{release();trigger?.focus();});
+  addEventListener('pagehide',release);
+  dialog.addEventListener('keydown',event=>{
+    if(event.key!=='Tab')return;
+    const last=fallback.hidden?close:open;
+    if(event.shiftKey&&document.activeElement===download){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();download.focus();}
+  });
+})();
