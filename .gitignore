@@ -16,3 +16,33 @@ __pycache__/
 private_academic/
 
 .env.local
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database
+*.sqlite3
+*.sqlite3-*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Uploaded media
+/media/
+
+# Collected static files
+/static/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
