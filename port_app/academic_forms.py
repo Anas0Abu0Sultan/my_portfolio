@@ -28,6 +28,8 @@ class AcademicPageForm(forms.ModelForm):
 class AcademicEntryForm(forms.ModelForm):
     revision = forms.IntegerField(required=False, widget=forms.HiddenInput)
     submission_token = forms.UUIDField(required=False, initial=uuid4, widget=forms.HiddenInput)
+    relevance_en = forms.CharField(label='Programme research relevance · English', required=False, max_length=2000, widget=forms.Textarea(attrs={'rows':3}))
+    relevance_ar = forms.CharField(label='صلة البرنامج بالاهتمامات البحثية · العربية', required=False, max_length=2000, widget=forms.Textarea(attrs={'rows':3}))
     class Meta:
         model=AcademicEntry
         exclude=['page','key','kind']
@@ -36,6 +38,8 @@ class AcademicEntryForm(forms.ModelForm):
     def __init__(self,*args,page,kind,**kwargs):
         super().__init__(*args,**kwargs)
         self.page=page;self.kind=kind
+        for language in ('en','ar'):
+            self.fields['relevance_'+language].initial=page.editorial.get('_programme_relevance',{}).get(f'{self.instance.key}:{language}','')
         self.fields['revision'].initial=page.revision
         self.fields['programme'].queryset=page.entries.filter(kind='offer')
         self.fields['programme'].label_from_instance=lambda entry:entry.title_en or entry.title_ar or 'Untitled university programme'
@@ -46,7 +50,7 @@ class AcademicEntryForm(forms.ModelForm):
         self.fields['logo'].queryset=page.assets.filter(kind__in=['image','portrait'])
         self.fields['document_cover'].queryset=page.assets.filter(kind='image')
         common={'position','hidden','title_en','title_ar','subtitle_en','subtitle_ar','body_en','body_ar','revision','submission_token'}
-        specific={'offer':{'status','asset','logo','budget_complete','country_en','country_ar','intake','amount','currency','period','document_cover'},'cost':{'programme','amount','currency','period','category','source','checked_on','status'},'award':{'programme','amount','currency','period','category','source','checked_on','status'},'project':{'project'},'work':{'experience'},'evidence':{'education','source','asset','document_cover'},'chapter':set(),'goal':set(),'contact':set(),'commitment':set()}
+        specific={'offer':{'status','asset','logo','budget_complete','country_en','country_ar','intake','amount','currency','period','document_cover','relevance_en','relevance_ar'},'cost':{'programme','amount','currency','period','category','source','checked_on','status'},'award':{'programme','amount','currency','period','category','source','checked_on','status'},'project':{'project'},'work':{'experience'},'evidence':{'education','source','asset','document_cover'},'chapter':set(),'goal':set(),'contact':set(),'commitment':set()}
         for name in list(self.fields):
             if name not in common|specific[kind]: del self.fields[name]
         for name,field in self.fields.items():
@@ -75,6 +79,17 @@ class AcademicEntryForm(forms.ModelForm):
             self.fields['category'].help_text='Accommodation belongs to living expenses. Add it as a separate, clearly named cost line.'
             self.fields['status'].choices=[('estimate','Estimated cost'),('confirmed','Confirmed cost')]
         if kind=='award':self.fields['status'].choices=[('application','Scholarship application / pending'),('estimate','Estimated funding'),('confirmed','Confirmed scholarship')]
+
+    def save_relevance(self, page, entry):
+        if self.kind!='offer':return
+        relevance=dict(page.editorial.get('_programme_relevance',{}))
+        for language in ('en','ar'):
+            field='relevance_'+language
+            if field in self.data:
+                key=f'{entry.key}:{language}'
+                if self.cleaned_data[field]:relevance[key]=self.cleaned_data[field]
+                else:relevance.pop(key,None)
+        page.editorial={**page.editorial,'_programme_relevance':relevance}
 
     def clean(self):
         data=super().clean()

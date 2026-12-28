@@ -60,12 +60,15 @@ def inherited(entry):
 
 def draft_snapshot(page, personal):
     data = {key:getattr(page,key) for key in ('year','lead_en','lead_ar','request_en','request_ar','description_en','description_ar')}
-    data['editorial']={key:value for key,value in page.editorial.items() if key!='_dashboard'}
+    data['editorial']={key:value for key,value in page.editorial.items() if key not in ('_dashboard','_programme_relevance')}
     data['profile']={'name':personal.name,'email':personal.email,'portrait':personal.image.name if personal.image else ''}
     data['social_links']=profile_evidence(personal).get('social_links',[])
     data['entries']=[]
     for entry in page.entries.filter(hidden=False).select_related('project','experience','education','asset'):
         item=model_to_dict(entry,exclude=['page'])
+        if entry.kind=='offer':
+            for language in ('en','ar'):
+                item['relevance_'+language]=page.editorial.get('_programme_relevance',{}).get(f'{entry.key}:{language}','')
         defaults=inherited(entry)
         for key,value in defaults.items():
             if not item.get(key): item[key]=value
@@ -107,7 +110,8 @@ def funding_for(offer, entries):
     """Never combine programmes/currencies. Restrict confirmed awards by expense category."""
     costs=[e for e in entries if e['kind']=='cost' and e['programme']==offer['id']]
     awards=[e for e in entries if e['kind']=='award' and e['programme']==offer['id']]
-    if offer.get('status')=='application':return {'complete':False,'costs':costs,'awards':awards}
+    result={'complete':False,'costs':costs,'awards':awards,'compatible_awards':[],'other_awards':awards}
+    if offer.get('status')=='application':return result
     currencies={e['currency'] for e in costs+awards}
     complete=bool(offer['budget_complete'] and costs and len(currencies)==1 and '' not in currencies)
     complete=complete and all(e['amount'] is not None and Decimal(e['amount'])>=0 and e['period'] and e['source'] and e['checked_on'] for e in costs+awards)
@@ -117,7 +121,7 @@ def funding_for(offer, entries):
     complete=complete and all(e['category'] and e['status'] in ('confirmed','estimate') for e in costs)
     complete=complete and all(e['status'] in ('confirmed','estimate','application') for e in awards)
     if not complete:
-        return {'complete':False,'costs':costs,'awards':awards}
+        return result
     buckets={}
     for cost in costs:
         buckets[cost['category']]=buckets.get(cost['category'],Decimal(0))+Decimal(cost['amount'])
@@ -126,7 +130,10 @@ def funding_for(offer, entries):
         if award['category']:
             category=award['category']; buckets[category]=max(Decimal(0),buckets.get(category,Decimal(0))-Decimal(award['amount']))
     gap=max(Decimal(0),sum(buckets.values())-sum(Decimal(a['amount']) for a in confirmed if not a['category']))
-    return {'complete':True,'gap':gap,'currency':next(iter(currencies)),'costs':costs,'awards':awards}
+    categories={cost['category'] for cost in costs}
+    compatible=[award for award in confirmed if not award['category'] or award['category'] in categories]
+    return {**result,'complete':True,'gap':gap,'currency':next(iter(currencies)),
+            'compatible_awards':compatible,'other_awards':[award for award in awards if award not in compatible]}
 
 
 def referenced_asset_ids(snapshot):

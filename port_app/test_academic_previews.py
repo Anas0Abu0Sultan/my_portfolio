@@ -1,7 +1,7 @@
 from io import BytesIO, StringIO
 from unittest.mock import patch
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from django.contrib.auth.models import Permission, User
 from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
@@ -13,7 +13,7 @@ from django.urls import reverse
 
 from . import test_redesign as fixtures
 from .academic import publish
-from .academic_previews import generate_pdf_preview
+from .academic_previews import generate_pdf_preview, trim_blank_margins
 from .models import AcademicAsset
 
 
@@ -88,6 +88,44 @@ class AcademicPreviewTests(TestCase):
         call_command('generate_academic_previews', asset_id=asset.pk, stdout=StringIO())
         asset.refresh_from_db(); self.assertNotEqual(asset.thumbnail.name, name)
         self.assertTrue(asset.thumbnail.storage.exists(asset.thumbnail.name))
+
+    def test_force_regenerates_cache_preserves_original_and_manual_cover(self):
+        asset = self.document(approved=True)
+        cover = self.approved_image()
+        entry = self.page.entries.get(key='degree'); entry.asset = asset; entry.document_cover = cover; entry.save()
+        old_thumbnail = asset.thumbnail.name
+        with asset.file.storage.open(asset.file.name, 'rb') as source:
+            original = source.read()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('generate_academic_previews', force=True, stdout=StringIO())
+        asset.refresh_from_db(); entry.refresh_from_db()
+        self.assertNotEqual(asset.thumbnail.name, old_thumbnail)
+        self.assertFalse(asset.thumbnail.storage.exists(old_thumbnail))
+        self.assertEqual(entry.document_cover_id, cover.pk)
+        with asset.file.storage.open(asset.file.name, 'rb') as source:
+            self.assertEqual(source.read(), original)
+        cached = asset.thumbnail.name
+        with patch('port_app.academic_previews.first_page_webp', side_effect=ValueError('Cannot render')), \
+             self.assertLogs('port_app.academic_previews', level='ERROR'):
+            self.assertEqual(generate_pdf_preview(asset.pk, force=True), 'failed')
+        asset.refresh_from_db(); self.assertEqual(asset.thumbnail.name, cached)
+        self.assertTrue(asset.thumbnail.storage.exists(cached))
+
+    def test_margin_trim_preserves_all_marks_including_faint_edge_content(self):
+        with Image.new('RGB', (400, 600), 'white') as page:
+            ImageDraw.Draw(page).rectangle((100, 120, 300, 360), fill='black')
+            with trim_blank_margins(page) as preview:
+                self.assertLess(preview.width, page.width)
+                self.assertLess(preview.height, page.height)
+                self.assertEqual(dict((color, count) for count, color in page.getcolors())[(0, 0, 0)],
+                                 dict((color, count) for count, color in preview.getcolors())[(0, 0, 0)])
+            page.putpixel((1, 1), (254, 254, 254))
+            page.putpixel((398, 598), (254, 254, 254))
+            with trim_blank_margins(page) as preview:
+                self.assertEqual(preview.size, page.size)
+        for color in ('white', (254, 254, 254)):
+            with Image.new('RGB', (400, 600), color) as page, trim_blank_margins(page) as preview:
+                self.assertEqual(preview.size, page.size)
 
     def test_replacement_generates_preview_without_changing_published_copy_or_cover(self):
         old = self.document(approved=True)

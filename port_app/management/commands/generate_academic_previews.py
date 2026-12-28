@@ -12,6 +12,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('--asset-id', type=int, help='Retry one reviewed copy only.')
+        parser.add_argument('--force', action='store_true', help='Regenerate cached PDF previews; originals and manual covers are retained.')
 
     def handle(self, *args, **options):
         try:
@@ -22,7 +23,7 @@ class Command(BaseCommand):
             Q(content_type='application/pdf') | Q(file__iendswith='.pdf'))
         if options['asset_id'] is not None:
             assets = assets.filter(pk=options['asset_id'])
-        counts = Counter(generate_pdf_preview(pk) for pk in assets.values_list('pk', flat=True).iterator())
+        counts = Counter(generate_pdf_preview(pk, force=options['force']) for pk in assets.values_list('pk', flat=True).iterator())
         self.stdout.write('Generated: {generated}; cached: {cached}; skipped: {skipped}; failed: {failed}.'.format(
             **{key: counts[key] for key in ('generated', 'cached', 'skipped', 'failed')}))
         if counts['failed']:

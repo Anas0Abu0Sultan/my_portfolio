@@ -4,6 +4,7 @@ import math
 from contextlib import closing
 from io import BytesIO
 from threading import Lock
+from PIL import Image, ImageChops
 
 from django.core.files.base import ContentFile
 from django.db import transaction
@@ -15,6 +16,22 @@ from .models import AcademicAsset
 logger = logging.getLogger(__name__)
 # PDFium must not be called concurrently by WSGI threads, even for separate PDFs.
 _pdfium_lock = Lock()
+
+
+def trim_blank_margins(image):
+    """Trim only uniform white pixels; retain even faint marks and a safety inset."""
+    with Image.new('RGB', image.size, 'white') as paper:
+        with ImageChops.difference(image, paper) as difference:
+            bounds = difference.getbbox()
+    if bounds is None:
+        return image.copy()
+    padding = max(16, round(min(image.size) * .025))
+    left, top, right, bottom = bounds
+    bounds = (max(0, left-padding), max(0, top-padding),
+              min(image.width, right+padding), min(image.height, bottom+padding))
+    if (bounds[2]-bounds[0]) * (bounds[3]-bounds[1]) >= image.width * image.height * .9:
+        return image.copy()
+    return image.crop(bounds)
 
 
 def is_pdf(asset):
@@ -40,12 +57,13 @@ def first_page_webp(field):
                 with closing(page.render(scale=scale, limit_image_cache=True)) as bitmap:
                     with bitmap.to_pil() as rendered:
                         with rendered.convert('RGB') as image:
-                            output = BytesIO()
-                            image.save(output, 'WEBP', quality=80, method=4)
+                            with trim_blank_margins(image) as preview:
+                                output = BytesIO()
+                                preview.save(output, 'WEBP', quality=80, method=4)
     return ContentFile(output.getvalue())
 
 
-def generate_pdf_preview(asset_id, using='default'):
+def generate_pdf_preview(asset_id, using='default', force=False):
     """Idempotent upload/backfill hook. Never invoked by public page requests."""
     assets = AcademicAsset.objects.using(using)
     asset = assets.filter(pk=asset_id, approved=True).first()
@@ -54,7 +72,7 @@ def generate_pdf_preview(asset_id, using='default'):
     old_name = asset.thumbnail.name
     requested = name = None
     try:
-        if available_file(asset.thumbnail):
+        if not force and available_file(asset.thumbnail):
             return 'cached'
         derivative = first_page_webp(asset.file)
         requested = evidence_key(asset, 'pdf-preview.webp')
