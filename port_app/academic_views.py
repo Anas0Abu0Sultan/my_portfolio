@@ -42,6 +42,8 @@ LABELS = {
 
 LABELS['en'].update(applications='Pending applications',applications_copy='These applications are under review. They are not offers of admission or scholarships.',application_under_review='Application under review')
 LABELS['ar'].update(applications='طلبات قيد المراجعة',applications_copy='هذه الطلبات قيد المراجعة، ولا تعني الحصول على قبول جامعي أو منحة دراسية.',application_under_review='طلب قيد المراجعة')
+LABELS['en'].update(future='Future research',documents='Reviewed documents',relevance='Research relevance',programme_funding='Programme funding',compatible_awards='Confirmed compatible scholarships',award_restrictions='Restricted awards apply only to their eligible expenses; scholarship applications are not secured funding.')
+LABELS['ar'].update(future='البحث المستقبلي',documents='وثائق معتمدة للنشر',relevance='الصلة بالاهتمامات البحثية',programme_funding='تمويل هذا البرنامج',compatible_awards='منح مؤكدة متوافقة مع البرنامج',award_restrictions='تُطبّق المنح المقيّدة على المصروفات المؤهلة فقط؛ وطلبات المنح لا تعني الحصول على تمويل.')
 
 def owner_personal(request):
     # This preserves the existing single-profile routing rule.
@@ -125,6 +127,7 @@ def entry_edit(request,kind,entry_id=None):
                     if submitted(locked,token):return editor_done(request,reverse('academic_dashboard')+'?section='+section_for(entry),'This submission was already saved.')
                     check_revision(locked,form.cleaned_data.get('revision'))
                     entry=form.save()
+                    form.save_relevance(locked,entry)
                     if manage_gallery:save_gallery(formset,entry,request.user,written)
                     if kind=='offer' and entry.hidden:
                         from .academic import withdraw_offer_snapshot
@@ -210,7 +213,7 @@ def localize(snapshot,lang):
     items=[]
     for raw in snapshot.get('entries',[]):
         item=dict(raw)
-        for field in ('title','subtitle','body','country'):item[field]=item.get(field+'_'+lang) or item.get(field+'_en','')
+        for field in ('title','subtitle','body','country','relevance'):item[field]=item.get(field+'_'+lang) or item.get(field+'_en','')
         item['category_label'] = ({'tuition':'الرسوم الدراسية','living':'المعيشة','travel':'السفر','visa':'التأشيرة','other':'أخرى','':'غير مقيّد'} if lang=='ar' else {'tuition':'Tuition','living':'Living expenses','travel':'Travel','visa':'Visa','other':'Other','':'Unrestricted'}).get(item.get('category',''),'')
         item['status_label']=LABELS[lang].get(item.get('status'),item.get('status',''))
         items.append(item)
@@ -282,13 +285,16 @@ def public_page(request,lang='en',preview=False,contact_form_override=None):
     intro_cut=boundaries[-1] if boundaries and boundaries[-1]>=15 else min(40,len(intro_words))
     evidence={e['key']:e for e in groups['evidence']}
     highlights=[{'value':evidence[k]['title'],'label':evidence[k]['body']} for k in ('average','ranking') if k in evidence]
-    highlights += [{'value':str(len(offers)),'label':labels['offers']},{'value':str(len(snapshot.get('publications',[]))),'label':'أبحاث منشورة' if lang=='ar' else 'Publications'}]
+    publication_count=len(snapshot.get('publications',[]))
+    highlights += [{'value':str(len(offers)),'label':('قبول جامعي' if lang=='ar' else 'Offer') if len(offers)==1 else labels['offers']},{'value':str(publication_count),'label':('بحث منشور' if publication_count==1 else 'أبحاث منشورة') if lang=='ar' else ('Publication' if publication_count==1 else 'Publications')}]
     profile=snapshot.get('profile',{})
     from types import SimpleNamespace
     public_profile=personal if preview else SimpleNamespace(name=profile.get('name',''),email=profile.get('email',''))
     saved_portrait=personal.image if preview else personal._meta.get_field('image').attr_class(personal,personal._meta.get_field('image'),profile.get('portrait',''))
     context=dict(intro=' '.join(intro_words[:intro_cut]),intro_tail=' '.join(intro_words[intro_cut:]),highlights=highlights,contact_form=contact_form_override if contact_form_override is not None else ContactForm(initial={'subject':'Master’s sponsorship '+snapshot.get('year',''),'project':selected['subtitle'] if selected else ''}),contact_success=request.GET.get('sent')=='1',portrait_image=saved_portrait if available_file(saved_portrait) else '',personal_info=public_profile,snapshot=snapshot,lang=lang,rtl=lang=='ar',labels=labels,preview=preview,groups=groups,offers=offers,selected_offer=selected,budget=budget,lead=snapshot.get('lead_'+lang),request_text=snapshot.get('request_'+lang),meta_description=snapshot.get('description_'+lang),social_links=snapshot.get('social_links',[]) if not preview else profile_evidence(personal).get('social_links',[]),academic_cv=reverse('academic_asset',args=[cv.pk]) if cv else '',academic_portrait=reverse('academic_asset',args=[portrait.pk]) if portrait else '',contact_subject='Master’s sponsorship '+snapshot.get('year','')+' — '+(selected['subtitle'] if selected else ''),public_title=('Anas Abusultan | Master’s Sponsorship ' if lang=='en' else 'أنس أبو سلطان | دعم دراسة الماجستير ')+snapshot.get('year',''),alternate_url=reverse(('academic_preview_ar' if lang=='en' else 'academic_preview') if preview else ('academic_support_ar' if lang=='en' else 'academic_support')))
     context['applications']=applications
+    context['evidence_statistics']=[item for item in groups['evidence'] if not item['asset_url']]
+    context['evidence_documents']=[item for item in groups['evidence'] if item['asset_url']]
     if lang=='ar':
         for key,label in {'name':'الاسم','email':'البريد الإلكتروني','phone':'الهاتف (اختياري)','project':'الجهة / البرنامج (اختياري)','subject':'الموضوع','message':'الرسالة'}.items():
             context['contact_form'].fields[key].label=label
